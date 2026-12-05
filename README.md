@@ -1,7 +1,6 @@
 # ToolRequest
 Created by Lee Romero
 
-
 Request tools without verbal requests. Nothing gets lost.
 
 **Tools only.** No maintenance - maintenance already exists at work.
@@ -20,25 +19,46 @@ ToolRequest removes that multitasking. Every request is in one place. Nothing fa
 This improves workflow, less chasing, less work stoppage.
 And it improves morale: workers feel heard because their request is written and visible. When workers feel heard, they work better, and work comes out with the best possible quality.
 
+## What's new in Pilot v2
+
+- **Real database.** Requests are saved in a cloud database (Supabase / Postgres). Nothing disappears when the page reloads.
+- **Live updates.** The supervisor sees new requests the second they are created, on any phone or computer, without refreshing.
+- **Urgent alerts.** A new request shows a banner and plays a sound. URGENT - WORK STOPPED plays three beeps and goes to the top of the list in red.
+- **QR code per station.** Workers don't need an account or a password. They scan the QR code stuck at their station and ToolRequest opens ready to use.
+- **Supervisor sign in.** Only the supervisor signs in with email and password.
+- **Workers see their status.** "My station's requests" shows Pending / Approved / Delivered and updates by itself.
+- **Printable QR codes.** The supervisor can add stations and print all QR codes from the dashboard.
+
 ## How it works
 
 ### WORKER - Easy for everyone
-1. Writes who is requesting, what tool, for what job
-2. Chooses supplier: MSC, Amazon, Grainger - all three same size
-3. Can search directly in MSC, Amazon, or Grainger from inside ToolRequest
-4. Easy option: just copy the MSC# - only numbers, e.g. 09255092. No need to copy a long link. ToolRequest builds the link automatically.
-5. Link is optional. If worker does not know how to copy a link, leave it blank and still create the request.
-6. Worker does NOT set cost. Supervisor sets cost.
-7. Chooses urgency: Normal / Urgent / URGENT - WORK STOPPED
-8. Taps Create Request
+1. Scans the QR code at their station (once - the phone remembers it)
+2. Writes who is requesting, what tool, for what job
+3. Chooses supplier: MSC, Amazon, Grainger - all three same size
+4. Can search directly in MSC, Amazon, or Grainger from inside ToolRequest
+5. Easy option: just copy the MSC# - only numbers, e.g. 09255092. No need to copy a long link. ToolRequest builds the link automatically and selects MSC by itself.
+6. Link is optional. Full links, links without https://, and text shared from the Amazon app all work.
+7. Worker does NOT set cost. Supervisor sets cost.
+8. Chooses urgency: Normal / Urgent / URGENT - WORK STOPPED
+9. Taps Create Request and sees the status update live
 
 ### SUPERVISOR
-1. Sees all requests in one dashboard
-2. Sees totals: Total / Urgent / Delivered
-3. Sees department budgets: Welding, Machining, Assembly, Maintenance
-4. Sets the cost for each request. Worker never sets cost.
-5. Opens the store link with one tap - MSC, Amazon, Grainger
-6. Taps Approve / Delivered / Pending to update status
+1. Signs in with email and password
+2. Sees all requests live in one dashboard, with sound alerts
+3. Sees totals: Total / Urgent / Delivered
+4. Sees department budgets: Welding, Machining, Assembly, Maintenance
+5. Sets the cost for each request. Worker never sets cost.
+6. Opens the store link with one tap - MSC, Amazon, Grainger
+7. Taps Approve / Delivered / Pending to update status
+8. Adds stations and prints their QR codes
+
+## Security - the rules live in the database
+The page is public, so the rules are enforced by the database itself with Row Level Security (RLS), not only by the screen:
+- Without a valid station QR code, nobody can create requests.
+- Workers can only create requests and see their own station's status. They can never set cost, approve, or see other stations.
+- Only signed-in supervisors can read all requests and change status and cost. Nobody can delete requests from the page.
+- Public sign-ups are turned off. Supervisor accounts are created by hand.
+- Anti-abuse limit: max 20 requests per station every 10 minutes.
 
 ## Suppliers
 - MSC - mscdirect.com - Main industrial supplier. Easy MSC# lookup.
@@ -46,12 +66,27 @@ And it improves morale: workers feel heard because their request is written and 
 - Grainger - Another major industrial supplier, same level as MSC.
 
 ## Languages
-English | Espanol | Kreyol | Francais
-Worker requests in their language, supervisor sees it in theirs.
+English | Español | Kreyòl | Français
+Every screen is translated, and each person sees the app in the language they choose. Text a worker types (like notes) stays as they wrote it.
 
 ## Tech
-- Single file: index.html
-- Hosted on Vercel (free Hobby)
-- Code stored on GitHub
+- Front end: one file, `index.html` (HTML, CSS, JavaScript - no framework)
+- Database, sign in and live updates: Supabase (Postgres + Row Level Security + Realtime)
+- Database setup: `supabase/schema.sql`
+- QR codes: qrcode-generator
+- Hosted on Vercel (free Hobby), code stored on GitHub
 
-Built by Lee Romero - Pilot v1
+## Run your own copy
+1. Create a free Supabase project.
+2. In SQL Editor, run `supabase/schema.sql`.
+3. In Authentication > Users, create the supervisor user, then run:
+   `insert into public.supervisors (user_id) select id from auth.users where email = 'you@example.com';`
+4. In Authentication > Sign In / Providers, turn off "Allow new users to sign up".
+5. In `index.html`, change `SUPABASE_URL` and `SUPABASE_KEY` to your project's URL and publishable key. Never use the secret key in the page.
+6. Deploy to Vercel (or any static host).
+
+## Roadmap
+- Lighthouse audit (performance, accessibility, best practices)
+- Host on AWS (S3 + CloudFront + GitHub Actions)
+
+Built by Lee Romero - Pilot v2
