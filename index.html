@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="ToolRequest - Request tools without verbal requests. Nothing gets lost. Worker and supervisor views in English, Spanish, Haitian Creole and French.">
+<meta name="description" content="ToolRequest - Request tools without verbal requests. Nothing gets lost. Workers scan a QR code, supervisors see every request live.">
 <title>ToolRequest - Request tools without verbal requests</title>
+<link rel="preconnect" href="https://hsuepbzepkqsxfvzvuba.supabase.co">
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#f6f6f4;color:#111}
 header{background:#111;color:#fff;padding:18px 16px;text-align:center} header h1{margin:0;font-size:30px} header h1 span{color:#F97316} header p{margin:6px 0 0;color:#ddd}
@@ -15,32 +16,51 @@ header{background:#111;color:#fff;padding:18px 16px;text-align:center} header h1
 label,.lbl{display:block;font-weight:700;margin:12px 0 6px} input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:#111}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:640px){.row{grid-template-columns:1fr}}
 .storeTop{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px} .storeTop a{display:block;text-align:center;padding:14px 8px;border-radius:12px;color:#fff;font-weight:800;text-decoration:none;font-size:15px} .storeTop a small{display:block;font-weight:400;font-size:12px} .storeTop a.storeBtn{outline:3px solid transparent;outline-offset:2px} .storeTop a.storeBtn.sel{outline-color:#111;box-shadow:0 0 0 3px #fff,0 0 0 6px #111} @media(max-width:640px){.storeTop{grid-template-columns:1fr}}
-.btn{width:100%;padding:14px;border:0;border-radius:12px;background:#C2410C;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:14px}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:#C2410C;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:14px} .btn:disabled{opacity:.6;cursor:wait}
+.btn2{padding:10px 14px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#111;font-weight:700;cursor:pointer;font-size:15px}
 .urgent{border:2px solid #ef4444;background:#FEF2F2;color:#b91c1c;font-weight:800;padding:10px;border-radius:10px;text-align:center;margin-top:12px;display:none}
-.msg{display:none;margin-top:12px;padding:10px;border-radius:10px;font-weight:700;text-align:center} .msg.err{display:block;background:#FEF2F2;color:#b91c1c;border:1px solid #fca5a5}
+.msg{display:none;margin-top:12px;padding:10px;border-radius:10px;font-weight:700;text-align:center} .msg.err{display:block;background:#FEF2F2;color:#b91c1c;border:1px solid #fca5a5} .msg.ok{display:block;background:#F0FDF4;color:#166534;border:1px solid #86efac}
 .budget{border:1px solid #eee;border-radius:10px;padding:10px;margin-top:8px} .bar{height:10px;background:#eee;border-radius:99px;overflow:hidden} .bar i{display:block;height:100%;background:#111}
 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px} .kpi{border-radius:12px;padding:14px;text-align:center} .kpi b{font-size:26px;display:block}
-.req{border:1px solid #eee;border-radius:14px;padding:14px;margin-top:12px} .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#111;color:#fff;font-size:12px;font-weight:700;margin-right:6px} .pill.blue{background:#1d4ed8} .pill.red{background:#b91c1c}
-.small{color:#555;font-size:13px} .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap} .actions button{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;font-weight:700;color:#111}
+.req{border:1px solid #eee;border-radius:14px;padding:14px;margin-top:12px;transition:background 1.5s} .req.isUrgent{border:2px solid #dc2626} .req.fresh{background:#FFF7ED}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#111;color:#fff;font-size:12px;font-weight:700;margin:2px 6px 2px 0} .pill.blue{background:#1d4ed8} .pill.red{background:#b91c1c} .pill.green{background:#166534} .pill.gray{background:#6b7280}
+.small{color:#555;font-size:13px} .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap} .actions button{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;font-weight:700;color:#111} .actions button.on{background:#111;color:#fff;border-color:#111}
 a.store{display:inline-block;margin-top:8px;color:#1d4ed8;font-weight:700}
 .note{background:#FFFBEB;border-left:4px solid #F59E0B;padding:8px 10px;border-radius:6px;margin-top:8px;font-size:14px}
 .costRow{margin-top:8px;font-weight:700} .costRow input{width:140px;display:inline-block;margin-left:6px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#166534} .live i{width:10px;height:10px;border-radius:50%;background:#16a34a;display:inline-block;animation:pulse 1.6s infinite} .live.off{color:#b91c1c} .live.off i{background:#dc2626;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 8px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.station{background:#111;color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.myreq{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:10px 0} .myreq:last-child{border-bottom:0}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px} .qrcard{border:1px solid #ddd;border-radius:14px;padding:12px;text-align:center;background:#fff} .qrcard svg{width:180px;height:180px} .qrcard h4{margin:6px 0 2px;font-size:18px}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#b91c1c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;z-index:9;max-width:92vw;text-align:center}
+@media print{ body *{visibility:hidden} #qrSection,#qrSection *{visibility:visible} #qrSection{position:absolute;left:0;top:0;width:100%;border:0} .noprint{display:none!important} .qrcard{break-inside:avoid} }
 </style>
 </head>
 <body>
-<header><h1>Tool<span>Request</span></h1><p id="tagline">Request tools without verbal requests. Nothing gets lost.</p><p style="font-size:12px;color:#bbb">Tools only - Pilot v1 - By Lee Romero</p></header>
+<div id="toast" role="status" aria-live="assertive"></div>
+<header><h1>Tool<span>Request</span></h1><p id="tagline">Request tools without verbal requests. Nothing gets lost.</p><p style="font-size:12px;color:#bbb">Tools only - Pilot v2 - By Lee Romero</p></header>
 <main class="wrap">
 <div class="lang" id="langBtns">
 <button data-lang="en" class="active" lang="en">English</button><button data-lang="es" lang="es">Español</button><button data-lang="ht" lang="ht">Kreyòl</button><button data-lang="fr" lang="fr">Français</button>
 </div>
 <div class="tabs"><button id="tabWorker" class="active">Worker View</button><button id="tabSup">Supervisor View</button></div>
 
+<!-- ================= WORKER ================= -->
 <section id="workerView">
+<div class="card" id="scanCard" style="display:none">
+<h2 id="scanTitle" style="margin:0">Scan your station QR code</h2>
+<p id="scanText">Point your phone camera at the QR code stuck at your station. ToolRequest opens ready to use.</p>
+</div>
+
+<div id="workerReady" style="display:none">
 <div class="card">
-<h2 id="wTitle" style="margin:0">Create Tool Request</h2>
+<div class="station"><span><span id="lStation">Station</span>: <span id="stationName"></span></span><span id="stationDept"></span></div>
+<h2 id="wTitle" style="margin:14px 0 0">Create Tool Request</h2>
 <p class="small" id="wSub">Worker does NOT set cost. Supervisor sets cost.</p>
-<label for="fName" id="lName">Your name</label><input id="fName" placeholder="Lee Romero" autocomplete="name">
-<div class="row"><div><label for="fTool" id="lTool">Tool needed</label><input id="fTool" placeholder="Band Saw Blade"></div><div><label for="fJob" id="lJob">For what job?</label><input id="fJob" placeholder="CVT"></div></div>
+<label for="fName" id="lName">Your name</label><input id="fName" placeholder="Lee Romero" autocomplete="name" maxlength="80">
+<div class="row"><div><label for="fTool" id="lTool">Tool needed</label><input id="fTool" placeholder="Band Saw Blade" maxlength="120"></div><div><label for="fJob" id="lJob">For what job?</label><input id="fJob" placeholder="CVT" maxlength="120"></div></div>
 <label for="fDept" id="lDept">Department</label><select id="fDept"><option value="Welding">Welding</option><option value="Machining">Machining</option><option value="Assembly">Assembly</option><option value="Maintenance">Maintenance</option></select>
 
 <p class="lbl" id="lSup">Supplier - Tap a color to choose and search</p>
@@ -51,104 +71,166 @@ a.store{display:inline-block;margin-top:8px;color:#1d4ed8;font-weight:700}
 </div>
 <p class="small" id="supHelp" style="margin-top:6px">One tap chooses the supplier and opens the store.</p>
 
-<label for="fMsc" id="lMsc">MSC number - only numbers (optional, easy for everyone)</label><input id="fMsc" inputmode="numeric" placeholder="09255092">
+<label for="fMsc" id="lMsc">MSC number - only numbers (optional, easy for everyone)</label><input id="fMsc" inputmode="numeric" placeholder="09255092" maxlength="24">
 <p class="small" id="mscHelp">Just copy the MSC number. No need to copy a long link. ToolRequest builds the link automatically.</p>
-<label for="fLink" id="lLink">Product link (optional)</label><input id="fLink" type="url" placeholder="Paste link if you know how - if not, leave blank">
+<label for="fLink" id="lLink">Product link (optional)</label><input id="fLink" type="url" placeholder="Paste link if you know how - if not, leave blank" maxlength="1000">
 <label for="fUrg" id="lUrg">Urgency</label><select id="fUrg"><option value="Normal">Normal</option><option value="Urgent">Urgent</option><option value="URGENT - WORK STOPPED">URGENT - WORK STOPPED</option></select>
 <div class="urgent" id="urgentBox">URGENT - WORK STOPPED</div>
-<label for="fNotes" id="lNotes">Notes (optional)</label><textarea id="fNotes" rows="2" placeholder="Any detail"></textarea>
+<label for="fNotes" id="lNotes">Notes (optional)</label><textarea id="fNotes" rows="2" placeholder="Any detail" maxlength="500"></textarea>
 <div class="msg" id="formMsg" role="alert"></div>
 <button class="btn" id="btnCreate">Create Request</button>
 <p class="small" id="linkHelp" style="text-align:center;margin-top:10px">Link is optional. If you don't know how to copy a link, leave it blank.</p>
 </div>
+<div class="card"><h3 id="myReqTitle" style="margin:0">My station's requests</h3><p class="small" id="myReqSub">Status updates by itself.</p><div id="myList"></div></div>
+</div>
 </section>
 
+<!-- ================= SUPERVISOR ================= -->
 <section id="supView" style="display:none">
-<div class="card"><h2 id="supTitle" style="margin:0">Supervisor Dashboard</h2><p class="small" id="supSub">Supervisor sets the cost. Worker never sets cost. Less multitasking, nothing overlooked.</p>
+<div class="card" id="loginCard" style="display:none">
+<h2 id="loginTitle" style="margin:0">Supervisor sign in</h2>
+<form id="loginForm">
+<label for="lgEmail" id="lEmail">Email</label><input id="lgEmail" type="email" autocomplete="username" required>
+<label for="lgPass" id="lPass">Password</label><input id="lgPass" type="password" autocomplete="current-password" required>
+<div class="msg" id="loginMsg" role="alert"></div>
+<button class="btn" id="btnLogin" type="submit">Sign in</button>
+</form>
+</div>
+
+<div class="card" id="notSupCard" style="display:none"><p id="notSup" style="font-weight:700">This account is not a supervisor.</p><button class="btn2" data-logout>Sign out</button></div>
+
+<div id="supReady" style="display:none">
+<div class="card">
+<div class="topline"><h2 id="supTitle" style="margin:0">Supervisor Dashboard</h2><span class="live off" id="liveBadge"><i></i><span id="liveText">Connecting…</span></span></div>
+<p class="small" id="supSub">Supervisor sets the cost. Worker never sets cost. Less multitasking, nothing overlooked.</p>
+<div class="actions" style="margin-bottom:12px"><button id="btnSound">🔔 Turn on sound alerts</button><button data-logout id="btnLogout">Sign out</button></div>
 <div class="kpis"><div class="kpi" style="background:#FEF3C7"><b id="kTotal">0</b><span id="kTotalL">Total</span></div><div class="kpi" style="background:#FEE2E2"><b id="kUrgent">0</b><span id="kUrgentL">Urgent</span></div><div class="kpi" style="background:#DCFCE7"><b id="kDel">0</b><span id="kDelL">Delivered</span></div></div>
 <h3 id="budgetsTitle">Department Budgets</h3><div id="budgets"></div>
 </div>
-<div class="card"><h3 id="allReq" style="margin:0">All Requests</h3><div id="list"></div><p class="small" id="emptyMsg">No requests yet. Create one in Worker View to test.</p></div>
+<div class="card"><h3 id="allReq" style="margin:0">All Requests</h3><div id="list"></div><p class="small" id="emptyMsg">No requests yet.</p></div>
+
+<div class="card" id="qrSection">
+<div class="topline"><h3 id="stationsTitle" style="margin:0">Stations and QR codes</h3><button class="btn2 noprint" id="btnPrint">🖨️ Print QR codes</button></div>
+<p class="small noprint" id="stationsSub">Print and stick each QR code at its station. Workers scan it to make requests. Keep these codes inside the shop.</p>
+<div class="qrgrid" id="qrGrid"></div>
+<div class="noprint">
+<div class="row"><div><label for="nsName" id="lNsName">New station name</label><input id="nsName" placeholder="Welding 3" maxlength="60"></div><div><label for="nsDept" id="lNsDept">Department</label><select id="nsDept"><option value="Welding">Welding</option><option value="Machining">Machining</option><option value="Assembly">Assembly</option><option value="Maintenance">Maintenance</option></select></div></div>
+<button class="btn2" id="btnAddStation" style="margin-top:12px">+ Add station</button>
+</div>
+</div>
+</div>
 </section>
-<p class="small" style="text-align:center;margin-top:16px">ToolRequest - Tools only - Pilot v1 by Lee Romero | Live demo - Code on GitHub</p>
+<p class="small" style="text-align:center;margin-top:16px">ToolRequest - Tools only - Pilot v2 by Lee Romero | Code on GitHub</p>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
+// ---------- Supabase connection ----------
+// These two values are PUBLIC on purpose. Security lives in the database rules (RLS).
+// Never put the secret key (sb_secret_...) in this file.
+const SUPABASE_URL='https://hsuepbzepkqsxfvzvuba.supabase.co';
+const SUPABASE_KEY='sb_publishable_yVV57ujMm3g7S77qeu6zaw_FGmbf-n6';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 // ---------- Translations ----------
-// Every visible text lives here. Data is always saved in English (values),
-// and each person sees it in the language they chose.
 const T={
   en:{tag:'Request tools without verbal requests. Nothing gets lost.',tabWorker:'Worker View',tabSup:'Supervisor View',
+    scanTitle:'Scan your station QR code',scanText:'Point your phone camera at the QR code stuck at your station. ToolRequest opens ready to use.',lStation:'Station',
     wTitle:'Create Tool Request',wSub:'Worker does NOT set cost. Supervisor sets cost.',
     lName:'Your name',lTool:'Tool needed',lJob:'For what job?',lDept:'Department',
     lSup:'Supplier - Tap a color to choose and search',tapSearch:'Tap to search',supHelp:'One tap chooses the supplier and opens the store.',
     lMsc:'MSC number - only numbers (optional, easy for everyone)',mscHelp:'Just copy the MSC number. No need to copy a long link. ToolRequest builds the link automatically.',
     lLink:'Product link (optional)',phLink:'Paste link if you know how - if not, leave blank',lUrg:'Urgency',lNotes:'Notes (optional)',phNotes:'Any detail',
-    btn:'Create Request',linkHelp:"Link is optional. If you don't know how to copy a link, leave it blank.",missing:'Please add your name and the tool.',
+    btn:'Create Request',sending:'Sending…',linkHelp:"Link is optional. If you don't know how to copy a link, leave it blank.",missing:'Please add your name and the tool.',
+    sent:'Request sent! Your supervisor already sees it.',errSend:'Could not send. Check your internet and try again.',tooMany:'Too many requests in a few minutes. Wait a moment.',badStation:'This QR code is not active. Ask your supervisor for a new one.',
+    myReqTitle:"My station's requests",myReqSub:'Status updates by itself.',noMyReqs:'No requests yet from this station.',
+    loginTitle:'Supervisor sign in',lEmail:'Email',lPass:'Password',signIn:'Sign in',signingIn:'Signing in…',badLogin:'Wrong email or password.',notSup:'This account is not a supervisor.',signOut:'Sign out',
+    live:'Live',connecting:'Connecting…',offline:'Reconnecting…',soundOn:'🔔 Sound alerts ON',soundOff:'🔔 Turn on sound alerts',newReq:'New request',
     urg:{'Normal':'Normal','Urgent':'Urgent','URGENT - WORK STOPPED':'URGENT - WORK STOPPED'},
     dept:{Welding:'Welding',Machining:'Machining',Assembly:'Assembly',Maintenance:'Maintenance'},
     supTitle:'Supervisor Dashboard',supSub:'Supervisor sets the cost. Worker never sets cost. Less multitasking, nothing overlooked.',
-    kTotal:'Total',kUrgent:'Urgent',kDel:'Delivered',budgetsTitle:'Department Budgets',allReq:'All Requests',empty:'No requests yet. Create one in Worker View to test.',
+    kTotal:'Total',kUrgent:'Urgent',kDel:'Delivered',budgetsTitle:'Department Budgets',allReq:'All Requests',empty:'No requests yet.',
     used:'Used',left:'Left',pctUsed:'% used',full:'Budget reached - 100%',warn:'Warning - 80% used',
-    store:'Store',openLink:'Open store link',noLink:'No link - Supervisor will search.',notes:'Notes',cost:'Cost - Supervisor only: $',
-    status:{Pending:'Pending',Approved:'Approved',Delivered:'Delivered'},act:{approve:'Approve',delivered:'Delivered',pending:'Pending'}},
+    store:'Store',openLink:'Open store link',noLink:'No link - Supervisor will search.',notes:'Notes',cost:'Cost - Supervisor only: $',saveErr:'Could not save. Try again.',
+    status:{Pending:'Pending',Approved:'Approved',Delivered:'Delivered'},act:{approve:'Approve',delivered:'Delivered',pending:'Pending'},
+    stationsTitle:'Stations and QR codes',stationsSub:'Print and stick each QR code at its station. Workers scan it to make requests. Keep these codes inside the shop.',
+    print:'🖨️ Print QR codes',lNsName:'New station name',lNsDept:'Department',addStation:'+ Add station',copyLink:'Copy link',copied:'Copied!',scanMe:'Scan to request tools'},
   es:{tag:'Pide herramientas sin pedidos verbales. Nada se pierde.',tabWorker:'Vista Trabajador',tabSup:'Vista Supervisor',
+    scanTitle:'Escanea el código QR de tu estación',scanText:'Apunta la cámara de tu teléfono al código QR pegado en tu estación. ToolRequest se abre listo para usar.',lStation:'Estación',
     wTitle:'Crear pedido de herramienta',wSub:'El trabajador NO pone el costo. El supervisor pone el costo.',
     lName:'Tu nombre',lTool:'Herramienta que necesitas',lJob:'¿Para qué trabajo?',lDept:'Departamento',
     lSup:'Proveedor: toca un color para elegir y buscar',tapSearch:'Toca para buscar',supHelp:'Un toque elige el proveedor y abre la tienda.',
     lMsc:'Número MSC: solo números (opcional, fácil para todos)',mscHelp:'Solo copia el número MSC. No necesitas copiar un link largo. ToolRequest crea el link automáticamente.',
     lLink:'Link del producto (opcional)',phLink:'Pega el link si sabes cómo; si no, déjalo vacío',lUrg:'Urgencia',lNotes:'Notas (opcional)',phNotes:'Cualquier detalle',
-    btn:'Crear pedido',linkHelp:'El link es opcional. Si no sabes copiar un link, déjalo vacío.',missing:'Por favor escribe tu nombre y la herramienta.',
+    btn:'Crear pedido',sending:'Enviando…',linkHelp:'El link es opcional. Si no sabes copiar un link, déjalo vacío.',missing:'Por favor escribe tu nombre y la herramienta.',
+    sent:'¡Pedido enviado! Tu supervisor ya lo ve.',errSend:'No se pudo enviar. Revisa tu internet e inténtalo otra vez.',tooMany:'Demasiados pedidos en pocos minutos. Espera un momento.',badStation:'Este código QR no está activo. Pide uno nuevo a tu supervisor.',
+    myReqTitle:'Pedidos de mi estación',myReqSub:'El estado se actualiza solo.',noMyReqs:'Todavía no hay pedidos de esta estación.',
+    loginTitle:'Entrada del supervisor',lEmail:'Correo',lPass:'Contraseña',signIn:'Entrar',signingIn:'Entrando…',badLogin:'Correo o contraseña incorrectos.',notSup:'Esta cuenta no es de supervisor.',signOut:'Salir',
+    live:'En vivo',connecting:'Conectando…',offline:'Reconectando…',soundOn:'🔔 Sonido de alertas ACTIVADO',soundOff:'🔔 Activar sonido de alertas',newReq:'Nuevo pedido',
     urg:{'Normal':'Normal','Urgent':'Urgente','URGENT - WORK STOPPED':'URGENTE - TRABAJO PARADO'},
     dept:{Welding:'Soldadura',Machining:'Maquinado',Assembly:'Ensamble',Maintenance:'Mantenimiento'},
     supTitle:'Panel del supervisor',supSub:'El supervisor pone el costo. El trabajador nunca pone el costo. Menos multitarea, nada se pasa por alto.',
-    kTotal:'Total',kUrgent:'Urgentes',kDel:'Entregados',budgetsTitle:'Presupuesto por departamento',allReq:'Todos los pedidos',empty:'Todavía no hay pedidos. Crea uno en la Vista Trabajador para probar.',
+    kTotal:'Total',kUrgent:'Urgentes',kDel:'Entregados',budgetsTitle:'Presupuesto por departamento',allReq:'Todos los pedidos',empty:'Todavía no hay pedidos.',
     used:'Usado',left:'Queda',pctUsed:'% usado',full:'Presupuesto alcanzado: 100%',warn:'Aviso: 80% usado',
-    store:'Tienda',openLink:'Abrir link de la tienda',noLink:'Sin link: el supervisor buscará.',notes:'Notas',cost:'Costo (solo supervisor): $',
-    status:{Pending:'Pendiente',Approved:'Aprobado',Delivered:'Entregado'},act:{approve:'Aprobar',delivered:'Entregado',pending:'Pendiente'}},
+    store:'Tienda',openLink:'Abrir link de la tienda',noLink:'Sin link: el supervisor buscará.',notes:'Notas',cost:'Costo (solo supervisor): $',saveErr:'No se pudo guardar. Inténtalo otra vez.',
+    status:{Pending:'Pendiente',Approved:'Aprobado',Delivered:'Entregado'},act:{approve:'Aprobar',delivered:'Entregado',pending:'Pendiente'},
+    stationsTitle:'Estaciones y códigos QR',stationsSub:'Imprime y pega cada código QR en su estación. Los trabajadores lo escanean para pedir. Mantén estos códigos dentro del taller.',
+    print:'🖨️ Imprimir códigos QR',lNsName:'Nombre de la nueva estación',lNsDept:'Departamento',addStation:'+ Agregar estación',copyLink:'Copiar link',copied:'¡Copiado!',scanMe:'Escanea para pedir herramientas'},
   ht:{tag:'Mande zouti san demann vèbal. Anyen pa pèdi.',tabWorker:'Paj Travayè',tabSup:'Paj Sipèvizè',
+    scanTitle:'Eskane kòd QR estasyon ou',scanText:'Lonje kamera telefòn ou sou kòd QR ki kole nan estasyon ou. ToolRequest ap louvri pare pou itilize.',lStation:'Estasyon',
     wTitle:'Kreye yon demann zouti',wSub:'Travayè a PA mete pri. Sipèvizè a mete pri.',
     lName:'Non ou',lTool:'Zouti ou bezwen',lJob:'Pou ki travay?',lDept:'Depatman',
     lSup:'Founisè: tape yon koulè pou chwazi epi chèche',tapSearch:'Tape pou chèche',supHelp:'Yon sèl tap chwazi founisè a epi louvri magazen an.',
     lMsc:'Nimewo MSC: sèlman chif (opsyonèl, fasil pou tout moun)',mscHelp:'Jis kopye nimewo MSC a. Pa bezwen kopye yon lyen long. ToolRequest kreye lyen an otomatikman.',
     lLink:'Lyen pwodwi a (opsyonèl)',phLink:'Kole lyen an si ou konnen kijan; si se pa sa, kite l vid',lUrg:'Ijans',lNotes:'Nòt (opsyonèl)',phNotes:'Nenpòt detay',
-    btn:'Kreye demann',linkHelp:'Lyen an opsyonèl. Si ou pa konn kopye yon lyen, kite l vid.',missing:'Tanpri mete non ou ak zouti a.',
+    btn:'Kreye demann',sending:'Ap voye…',linkHelp:'Lyen an opsyonèl. Si ou pa konn kopye yon lyen, kite l vid.',missing:'Tanpri mete non ou ak zouti a.',
+    sent:'Demann lan ale! Sipèvizè ou deja wè l.',errSend:'Pa t ka voye l. Tcheke entènèt ou epi eseye ankò.',tooMany:'Twòp demann nan kèk minit. Tann yon ti moman.',badStation:'Kòd QR sa a pa aktif. Mande sipèvizè ou yon lòt.',
+    myReqTitle:'Demann estasyon mwen',myReqSub:'Estati a mete l ajou poukont li.',noMyReqs:'Poko gen demann nan estasyon sa a.',
+    loginTitle:'Antre sipèvizè',lEmail:'Imèl',lPass:'Modpas',signIn:'Antre',signingIn:'Ap antre…',badLogin:'Imèl oswa modpas la pa bon.',notSup:'Kont sa a se pa yon sipèvizè.',signOut:'Soti',
+    live:'An dirèk',connecting:'Ap konekte…',offline:'Ap rekonekte…',soundOn:'🔔 Son alèt AKTIVE',soundOff:'🔔 Aktive son alèt yo',newReq:'Nouvo demann',
     urg:{'Normal':'Nòmal','Urgent':'Ijan','URGENT - WORK STOPPED':'IJAN - TRAVAY LA KANPE'},
     dept:{Welding:'Soudi',Machining:'Machinaj',Assembly:'Asanblaj',Maintenance:'Antretyen'},
     supTitle:'Tablo sipèvizè',supSub:'Sipèvizè a mete pri. Travayè a pa janm mete pri. Mwens travay an menm tan, anyen pa bliye.',
-    kTotal:'Total',kUrgent:'Ijan',kDel:'Livre',budgetsTitle:'Bidjè pa depatman',allReq:'Tout demann yo',empty:'Poko gen demann. Kreye youn nan Paj Travayè pou teste.',
+    kTotal:'Total',kUrgent:'Ijan',kDel:'Livre',budgetsTitle:'Bidjè pa depatman',allReq:'Tout demann yo',empty:'Poko gen demann.',
     used:'Itilize',left:'Rete',pctUsed:'% itilize',full:'Bidjè a rive: 100%',warn:'Atansyon: 80% itilize',
-    store:'Magazen',openLink:'Louvri lyen magazen an',noLink:'Pa gen lyen: sipèvizè a ap chèche.',notes:'Nòt',cost:'Pri (sipèvizè sèlman): $',
-    status:{Pending:'Annatant',Approved:'Apwouve',Delivered:'Livre'},act:{approve:'Apwouve',delivered:'Livre',pending:'Annatant'}},
+    store:'Magazen',openLink:'Louvri lyen magazen an',noLink:'Pa gen lyen: sipèvizè a ap chèche.',notes:'Nòt',cost:'Pri (sipèvizè sèlman): $',saveErr:'Pa t ka sove. Eseye ankò.',
+    status:{Pending:'Annatant',Approved:'Apwouve',Delivered:'Livre'},act:{approve:'Apwouve',delivered:'Livre',pending:'Annatant'},
+    stationsTitle:'Estasyon ak kòd QR',stationsSub:'Enprime epi kole chak kòd QR nan estasyon pa l. Travayè yo eskane l pou fè demann. Kenbe kòd sa yo andedan atelye a.',
+    print:'🖨️ Enprime kòd QR yo',lNsName:'Non nouvo estasyon an',lNsDept:'Depatman',addStation:'+ Ajoute estasyon',copyLink:'Kopye lyen',copied:'Kopye!',scanMe:'Eskane pou mande zouti'},
   fr:{tag:'Demandez des outils sans demande verbale. Rien ne se perd.',tabWorker:'Vue Ouvrier',tabSup:'Vue Superviseur',
+    scanTitle:'Scannez le code QR de votre poste',scanText:'Pointez la caméra de votre téléphone vers le code QR collé à votre poste. ToolRequest s\'ouvre prêt à l\'emploi.',lStation:'Poste',
     wTitle:"Créer une demande d'outil",wSub:"L'ouvrier NE fixe PAS le coût. Le superviseur fixe le coût.",
     lName:'Votre nom',lTool:'Outil nécessaire',lJob:'Pour quel travail ?',lDept:'Département',
     lSup:'Fournisseur : touchez une couleur pour choisir et chercher',tapSearch:'Touchez pour chercher',supHelp:'Un seul toucher choisit le fournisseur et ouvre le magasin.',
     lMsc:'Numéro MSC : chiffres seulement (facultatif, facile pour tous)',mscHelp:'Copiez juste le numéro MSC. Pas besoin de copier un long lien. ToolRequest crée le lien automatiquement.',
     lLink:'Lien du produit (facultatif)',phLink:'Collez le lien si vous savez comment ; sinon, laissez vide',lUrg:'Urgence',lNotes:'Notes (facultatif)',phNotes:'Tout détail',
-    btn:'Créer la demande',linkHelp:'Le lien est facultatif. Si vous ne savez pas copier un lien, laissez vide.',missing:"Veuillez ajouter votre nom et l'outil.",
+    btn:'Créer la demande',sending:'Envoi…',linkHelp:'Le lien est facultatif. Si vous ne savez pas copier un lien, laissez vide.',missing:"Veuillez ajouter votre nom et l'outil.",
+    sent:'Demande envoyée ! Votre superviseur la voit déjà.',errSend:"Envoi impossible. Vérifiez votre connexion et réessayez.",tooMany:'Trop de demandes en quelques minutes. Attendez un moment.',badStation:"Ce code QR n'est pas actif. Demandez-en un nouveau à votre superviseur.",
+    myReqTitle:'Demandes de mon poste',myReqSub:'Le statut se met à jour tout seul.',noMyReqs:'Aucune demande de ce poste pour l\'instant.',
+    loginTitle:'Connexion superviseur',lEmail:'E-mail',lPass:'Mot de passe',signIn:'Se connecter',signingIn:'Connexion…',badLogin:'E-mail ou mot de passe incorrect.',notSup:"Ce compte n'est pas superviseur.",signOut:'Se déconnecter',
+    live:'En direct',connecting:'Connexion…',offline:'Reconnexion…',soundOn:'🔔 Alertes sonores ACTIVÉES',soundOff:'🔔 Activer les alertes sonores',newReq:'Nouvelle demande',
     urg:{'Normal':'Normal','Urgent':'Urgent','URGENT - WORK STOPPED':'URGENT - TRAVAIL ARRÊTÉ'},
     dept:{Welding:'Soudure',Machining:'Usinage',Assembly:'Assemblage',Maintenance:'Maintenance'},
     supTitle:'Tableau du superviseur',supSub:"Le superviseur fixe le coût. L'ouvrier ne fixe jamais le coût. Moins de multitâche, rien n'est oublié.",
-    kTotal:'Total',kUrgent:'Urgentes',kDel:'Livrées',budgetsTitle:'Budgets par département',allReq:'Toutes les demandes',empty:"Aucune demande pour l'instant. Créez-en une dans la Vue Ouvrier pour tester.",
+    kTotal:'Total',kUrgent:'Urgentes',kDel:'Livrées',budgetsTitle:'Budgets par département',allReq:'Toutes les demandes',empty:"Aucune demande pour l'instant.",
     used:'Utilisé',left:'Reste',pctUsed:'% utilisé',full:'Budget atteint : 100 %',warn:'Attention : 80 % utilisé',
-    store:'Magasin',openLink:'Ouvrir le lien du magasin',noLink:'Pas de lien : le superviseur cherchera.',notes:'Notes',cost:'Coût (superviseur seulement) : $',
-    status:{Pending:'En attente',Approved:'Approuvée',Delivered:'Livrée'},act:{approve:'Approuver',delivered:'Livrée',pending:'En attente'}}
+    store:'Magasin',openLink:'Ouvrir le lien du magasin',noLink:'Pas de lien : le superviseur cherchera.',notes:'Notes',cost:'Coût (superviseur seulement) : $',saveErr:"Impossible d'enregistrer. Réessayez.",
+    status:{Pending:'En attente',Approved:'Approuvée',Delivered:'Livrée'},act:{approve:'Approuver',delivered:'Livrée',pending:'En attente'},
+    stationsTitle:'Postes et codes QR',stationsSub:'Imprimez et collez chaque code QR à son poste. Les ouvriers le scannent pour faire une demande. Gardez ces codes dans l\'atelier.',
+    print:'🖨️ Imprimer les codes QR',lNsName:'Nom du nouveau poste',lNsDept:'Département',addStation:'+ Ajouter un poste',copyLink:'Copier le lien',copied:'Copié !',scanMe:'Scannez pour demander des outils'}
 };
 let lang='en';
 const t=()=>T[lang];
-
-// ---------- Data (still in memory - Stage 2 adds the database) ----------
-const budgets={Welding:{total:5000,used:0},Machining:{total:4000,used:0},Assembly:{total:3000,used:0},Maintenance:{total:2500,used:0}};
-let selectedSup='MSC';
-let requests=[];
 const $=id=>document.getElementById(id);
 const isUrgent=u=>u==='URGENT - WORK STOPPED';
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } }
 
+// ---------- Helpers ----------
 function mscLink(num){ const clean=String(num||'').replace(/[^0-9]/g,''); return clean?'https://www.mscdirect.com/product/details/'+clean:null; }
-// Returns a real product link, or null if we only know the store.
 function productLink(r){ if(r.link) return r.link; if(r.sup==='MSC') return mscLink(r.msc); return null; }
-// Accepts what workers really paste: a full link, a link without https://,
-// or shared text like "Check this out: https://a.co/xyz".
+// Accepts a full link, a link without https://, or shared text like "Check this out: https://a.co/xyz".
 function safeUrl(u){
   u=String(u||'').trim(); if(!u) return null;
   const found=u.match(/https?:\/\/[^\s<>"']+/i);
@@ -156,89 +238,317 @@ function safeUrl(u){
   else if(/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u)) u='https://'+u;
   try{ const x=new URL(u); return (x.protocol==='https:'||x.protocol==='http:')?x.href:null; }catch(e){ return null; }
 }
-function money(n){ const v=Math.round(n*100)/100; return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}); }
+function money(n){ const v=Math.round((+n||0)*100)/100; return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}); }
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function when(ts){ try{ return new Date(ts).toLocaleString(lang==='ht'?'fr':lang,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
+function showMsg(el,text,kind){ el.textContent=text; el.className='msg '+kind; }
+function toast(text){ const el=$('toast'); el.textContent=text; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',5000); }
 
-function calcBudgets(){ for(const d in budgets) budgets[d].used=0; requests.forEach(r=>{ if((r.status==='Approved'||r.status==='Delivered') && r.cost){ if(budgets[r.dept]) budgets[r.dept].used+=r.cost; } }); }
-function renderBudgets(){
-  calcBudgets();
-  let h='';
-  for(const dept in budgets){
-    const b=budgets[dept]; const left=b.total-b.used; const pct=b.total?Math.round(b.used/b.total*100):0;
-    let color='#111'; if(pct>=100) color='#b91c1c'; else if(pct>=80) color='#C2410C';
-    h+='<div class="budget"><b>'+t().dept[dept]+': '+money(b.total)+' - '+t().used+': '+money(b.used)+' - '+t().left+': '+money(left)+'</b><div class="small">'+pct+t().pctUsed+'</div><div class="bar"><i style="width:'+Math.min(pct,100)+'%;background:'+color+'"></i></div>'
-      +(pct>=100?'<div style="color:#b91c1c;font-weight:800">'+t().full+'</div>':pct>=80?'<div style="color:#C2410C;font-weight:800">'+t().warn+'</div>':'')+'</div>';
+// =====================================================================
+// WORKER: enters with the station token from the QR (?s=TOKEN)
+// =====================================================================
+let stationToken=null, selectedSup='MSC', myPoll=null, myRequests=[];
+
+function readToken(){
+  const p=new URLSearchParams(location.search).get('s');
+  if(p && UUID.test(p)){
+    store('tr_station',p);
+    history.replaceState(null,'',location.pathname); // hide the code from the address bar
+    return p;
   }
+  const saved=store('tr_station');
+  return saved && UUID.test(saved)?saved:null;
+}
+
+async function startWorker(){
+  stationToken=readToken();
+  if(!stationToken){ $('scanCard').style.display='block'; $('workerReady').style.display='none'; return; }
+  const {data,error}=await db.rpc('station_info',{p_token:stationToken});
+  if(error || !data || !data.length){
+    if(!error){ store('tr_station',null); }
+    $('scanCard').style.display='block'; $('workerReady').style.display='none';
+    if(!error){ $('scanText').dataset.bad='1'; $('scanText').textContent=t().badStation; }
+    return;
+  }
+  const st=data[0];
+  $('stationName').textContent=st.name; $('stationDept').textContent=t().dept[st.dept]; $('stationDept').dataset.dept=st.dept;
+  $('fDept').value=st.dept;
+  const savedName=store('tr_name'); if(savedName) $('fName').value=savedName;
+  $('scanCard').style.display='none'; $('workerReady').style.display='block';
+  loadMine(); clearInterval(myPoll); myPoll=setInterval(loadMine,5000);
+}
+
+async function loadMine(){
+  if(!stationToken || document.hidden) return;
+  const {data,error}=await db.rpc('station_requests',{p_token:stationToken});
+  if(error) return;
+  myRequests=data||[]; renderMine();
+}
+function renderMine(){
+  const s=t();
+  $('myList').innerHTML=myRequests.length?myRequests.map(r=>{
+    const cls=r.status==='Delivered'?'green':r.status==='Approved'?'blue':'gray';
+    return '<div class="myreq"><div><b>'+escapeHtml(r.tool)+'</b> <span class="small">- '+escapeHtml(r.name)+'</span><div class="small">'+when(r.created_at)+(isUrgent(r.urg)?' - <b style="color:#b91c1c">'+s.urg[r.urg]+'</b>':'')+'</div></div><div><span class="pill '+cls+'">'+s.status[r.status]+'</span></div></div>';
+  }).join(''):'<p class="small">'+s.noMyReqs+'</p>';
+}
+
+function selectSup(sup){ selectedSup=sup; document.querySelectorAll('.storeBtn').forEach(x=>x.classList.toggle('sel',x.dataset.sup===sup)); }
+document.querySelectorAll('.storeBtn').forEach(el=>{ el.addEventListener('click',()=>selectSup(el.dataset.sup)); });
+$('fMsc').addEventListener('input',()=>{ if(/[0-9]/.test($('fMsc').value)) selectSup('MSC'); });
+$('fUrg').onchange=()=>{ $('urgentBox').style.display=isUrgent($('fUrg').value)?'block':'none'; };
+
+$('btnCreate').onclick=async()=>{
+  const s=t(), msg=$('formMsg'), btn=$('btnCreate');
+  const name=$('fName').value.trim(), tool=$('fTool').value.trim();
+  if(!name||!tool){ showMsg(msg,s.missing,'err'); (name?$('fTool'):$('fName')).focus(); return; }
+  btn.disabled=true; btn.textContent=s.sending;
+  const {error}=await db.rpc('create_request',{
+    p_token:stationToken,p_name:name,p_tool:tool,p_job:$('fJob').value.trim(),p_dept:$('fDept').value,
+    p_sup:selectedSup,p_msc:$('fMsc').value,p_link:$('fLink').value.trim(),p_urg:$('fUrg').value,p_notes:$('fNotes').value.trim()});
+  btn.disabled=false; btn.textContent=s.btn;
+  if(error){
+    const m=String(error.message||'');
+    showMsg(msg,m.includes('too_many')?s.tooMany:m.includes('invalid_station')?s.badStation:s.errSend,'err');
+    return;
+  }
+  store('tr_name',name);
+  showMsg(msg,s.sent,'ok'); setTimeout(()=>{ if(msg.classList.contains('ok')) msg.className='msg'; },6000);
+  $('fTool').value=''; $('fJob').value=''; $('fMsc').value=''; $('fLink').value=''; $('fNotes').value=''; $('fUrg').value='Normal'; $('urgentBox').style.display='none';
+  loadMine();
+};
+
+// =====================================================================
+// SUPERVISOR: email + password, sees everything live
+// =====================================================================
+let requests=[], budgets={}, stations=[], channel=null, soundOn=false, audioCtx=null, liveState='connecting';
+
+async function startSupervisor(){
+  const {data:{session}}=await db.auth.getSession();
+  showSupState(session?'checking':'login');
+  if(session) await enterDashboard();
+}
+function showSupState(state){
+  $('loginCard').style.display=state==='login'?'block':'none';
+  $('notSupCard').style.display=state==='notsup'?'block':'none';
+  $('supReady').style.display=state==='ready'?'block':'none';
+}
+async function enterDashboard(){
+  const {data:me}=await db.from('supervisors').select('user_id').limit(1);
+  if(!me || !me.length){ showSupState('notsup'); return; }
+  showSupState('ready');
+  await loadAll();
+  subscribeLive();
+}
+async function loadAll(){
+  const [r,b,s]=await Promise.all([
+    db.from('requests').select('*').order('created_at',{ascending:false}).limit(300),
+    db.from('budgets').select('*'),
+    db.from('stations').select('*').eq('active',true).order('id')
+  ]);
+  if(!r.error) requests=r.data;
+  if(!b.error){ budgets={}; b.data.forEach(x=>budgets[x.dept]=+x.total); }
+  if(!s.error) stations=s.data;
+  render(); renderStations();
+}
+function subscribeLive(){
+  if(channel) db.removeChannel(channel);
+  setLive('connecting');
+  channel=db.channel('requests-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'requests'},p=>{
+      if(p.eventType==='INSERT'){
+        if(!requests.some(x=>x.id===p.new.id)) requests.unshift(p.new);
+        fresh.add(p.new.id); setTimeout(()=>{ fresh.delete(p.new.id); render(); },8000);
+        alertNew(p.new);
+      }else if(p.eventType==='UPDATE'){
+        const i=requests.findIndex(x=>x.id===p.new.id); if(i>=0) requests[i]=p.new; else requests.unshift(p.new);
+      }
+      render();
+    })
+    .subscribe(status=>{
+      if(status==='SUBSCRIBED'){ setLive('live'); loadAll(); } // reload once to catch anything missed
+      else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED') setLive('off');
+    });
+}
+function setLive(state){ liveState=state; const b=$('liveBadge'); b.classList.toggle('off',state!=='live'); $('liveText').textContent=state==='live'?t().live:state==='connecting'?t().connecting:t().offline; }
+const fresh=new Set();
+
+// ----- Alerts: sound + vibration + banner -----
+function beep(freq,start,dur){
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type='square'; o.frequency.value=freq; o.connect(g); g.connect(audioCtx.destination);
+  g.gain.setValueAtTime(0.0001,audioCtx.currentTime+start);
+  g.gain.exponentialRampToValueAtTime(0.25,audioCtx.currentTime+start+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+start+dur);
+  o.start(audioCtx.currentTime+start); o.stop(audioCtx.currentTime+start+dur+0.05);
+}
+function alertNew(r){
+  const urgent=isUrgent(r.urg);
+  toast((urgent?'🚨 ':'🔧 ')+t().newReq+': '+r.tool+' - '+r.name+(urgent?' - '+t().urg[r.urg]:''));
+  if(soundOn && audioCtx){
+    if(urgent){ [0,0.3,0.6].forEach(s=>beep(880,s,0.22)); } else { beep(660,0,0.15); beep(990,0.18,0.15); }
+  }
+  if(navigator.vibrate) navigator.vibrate(urgent?[300,150,300,150,300]:[150]);
+}
+$('btnSound').onclick=()=>{
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    audioCtx.resume(); soundOn=!soundOn;
+    if(soundOn) beep(660,0,0.12);
+  }catch(e){ soundOn=false; }
+  $('btnSound').textContent=soundOn?t().soundOn:t().soundOff; $('btnSound').classList.toggle('on',soundOn);
+};
+
+// ----- Render dashboard -----
+function renderBudgets(){
+  const used={}; for(const d in budgets) used[d]=0;
+  requests.forEach(r=>{ if((r.status==='Approved'||r.status==='Delivered') && r.cost && used[r.dept]!==undefined) used[r.dept]+=+r.cost; });
+  const s=t(); let h='';
+  ['Welding','Machining','Assembly','Maintenance'].forEach(dept=>{
+    if(budgets[dept]===undefined) return;
+    const total=budgets[dept], u=used[dept], left=total-u, pct=total?Math.round(u/total*100):0;
+    let color='#111'; if(pct>=100) color='#b91c1c'; else if(pct>=80) color='#C2410C';
+    h+='<div class="budget"><b>'+s.dept[dept]+': '+money(total)+' - '+s.used+': '+money(u)+' - '+s.left+': '+money(left)+'</b><div class="small">'+pct+s.pctUsed+'</div><div class="bar"><i style="width:'+Math.min(pct,100)+'%;background:'+color+'"></i></div>'
+      +(pct>=100?'<div style="color:#b91c1c;font-weight:800">'+s.full+'</div>':pct>=80?'<div style="color:#C2410C;font-weight:800">'+s.warn+'</div>':'')+'</div>';
+  });
   $('budgets').innerHTML=h;
 }
+function stationName(id){ const st=stations.find(x=>x.id===id); return st?st.name:''; }
 function render(){
+  if($('supReady').style.display==='none') return;
+  const s=t();
   renderBudgets();
   $('kTotal').textContent=requests.length;
-  $('kUrgent').textContent=requests.filter(r=>isUrgent(r.urg)).length;
+  $('kUrgent').textContent=requests.filter(r=>isUrgent(r.urg)&&r.status==='Pending').length;
   $('kDel').textContent=requests.filter(r=>r.status==='Delivered').length;
-  const list=$('list'); list.innerHTML='';
+  // Urgent pending first, then newest
+  const sorted=requests.slice().sort((a,b)=>{
+    const ua=isUrgent(a.urg)&&a.status==='Pending'?1:0, ub=isUrgent(b.urg)&&b.status==='Pending'?1:0;
+    return ub-ua || new Date(b.created_at)-new Date(a.created_at);
+  });
+  const list=$('list');
+  // Never redraw the list while the supervisor is typing a cost or pressing a button:
+  // a redraw in the middle of a tap would swallow it. We redraw right after instead.
+  const typing=document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cost;
+  if(typing || holdRender){ pendingRender=true; return; }
+  pendingRender=false;
+  list.innerHTML='';
   $('emptyMsg').style.display=requests.length?'none':'block';
-  requests.slice().reverse().forEach(r=>{
-    const link=safeUrl(productLink(r));
-    const div=document.createElement('div'); div.className='req';
-    div.innerHTML='<div><b>'+escapeHtml(r.tool)+' - '+escapeHtml(r.name)+'</b> <span class="pill">'+t().dept[r.dept]+'</span> <span class="pill blue">'+escapeHtml(r.sup)+' '+t().store+'</span>'+(isUrgent(r.urg)?'<span class="pill red">'+t().urg[r.urg]+'</span>':'')+'</div>'
-      +'<div class="small">'+escapeHtml(r.job)+'</div>'
-      +'<div class="small">'+(link?'<a class="store" href="'+escapeHtml(link)+'" target="_blank" rel="noopener">'+t().openLink+'</a>':t().noLink)+(r.sup==='MSC'&&r.msc?' MSC # '+escapeHtml(r.msc):'')+'</div>'
-      +(r.notes?'<div class="note"><b>'+t().notes+':</b> '+escapeHtml(r.notes)+'</div>':'')
-      +'<div class="small" style="margin-top:6px">'+t().urg[r.urg]+' - '+escapeHtml(r.date)+' - <b>'+t().status[r.status]+'</b></div>'
-      +'<label class="costRow">'+t().cost+'<input type="number" min="0" step="0.01" value="'+(r.cost||'')+'" data-cost></label>'
-      +'<div class="actions"><button data-act="approve">'+t().act.approve+'</button><button data-act="delivered">'+t().act.delivered+'</button><button data-act="pending">'+t().act.pending+'</button></div>';
+  sorted.forEach(r=>{
+    const link=safeUrl(productLink(r)), urgent=isUrgent(r.urg);
+    const div=document.createElement('div'); div.className='req'+(urgent&&r.status==='Pending'?' isUrgent':'')+(fresh.has(r.id)?' fresh':'');
+    const st=stationName(r.station_id);
+    div.innerHTML='<div><b>'+escapeHtml(r.tool)+' - '+escapeHtml(r.name)+'</b> <span class="pill">'+s.dept[r.dept]+'</span><span class="pill blue">'+escapeHtml(r.sup)+' '+s.store+'</span>'+(urgent?'<span class="pill red">'+s.urg[r.urg]+'</span>':'')+'</div>'
+      +'<div class="small">'+escapeHtml(r.job||'--')+(st?' - '+s.lStation+': '+escapeHtml(st):'')+'</div>'
+      +'<div class="small">'+(link?'<a class="store" href="'+escapeHtml(link)+'" target="_blank" rel="noopener">'+s.openLink+'</a>':s.noLink)+(r.sup==='MSC'&&r.msc?' MSC # '+escapeHtml(r.msc):'')+'</div>'
+      +(r.notes?'<div class="note"><b>'+s.notes+':</b> '+escapeHtml(r.notes)+'</div>':'')
+      +'<div class="small" style="margin-top:6px">'+s.urg[r.urg]+' - '+when(r.created_at)+' - <b>'+s.status[r.status]+'</b></div>'
+      +'<label class="costRow">'+s.cost+'<input type="number" min="0" step="0.01" inputmode="decimal" value="'+(r.cost??'')+'" data-cost="1"></label>'
+      +'<div class="actions">'+['approve','delivered','pending'].map(a=>{ const stt={approve:'Approved',delivered:'Delivered',pending:'Pending'}[a]; return '<button data-act="'+a+'" class="'+(r.status===stt?'on':'')+'">'+s.act[a]+'</button>'; }).join('')+'</div>';
     const costInput=div.querySelector('[data-cost]');
-    const saveCost=()=>{ const v=parseFloat(costInput.value); r.cost=(v>=0)?v:0; };
+    const readCost=()=>{ const v=parseFloat(costInput.value); return v>=0?Math.round(v*100)/100:null; };
     div.querySelectorAll('[data-act]').forEach(btn=>{
-      btn.onclick=()=>{ saveCost(); r.status={approve:'Approved',delivered:'Delivered',pending:'Pending'}[btn.dataset.act]; render(); };
+      btn.onclick=()=>save(r,{status:{approve:'Approved',delivered:'Delivered',pending:'Pending'}[btn.dataset.act],cost:readCost()});
     });
-    // Only refresh the budgets here. Redrawing the whole list would eat the tap on Approve.
-    costInput.onchange=()=>{ saveCost(); renderBudgets(); };
+    costInput.onchange=()=>save(r,{cost:readCost()});
+    costInput.onblur=()=>setTimeout(()=>{ if(pendingRender) render(); },0);
     list.appendChild(div);
   });
 }
-function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let holdRender=false, pendingRender=false;
+$('list').addEventListener('pointerdown',()=>{ holdRender=true; },true);
+document.addEventListener('pointerup',()=>{ setTimeout(()=>{ holdRender=false; if(pendingRender) render(); },0); });
+document.addEventListener('pointercancel',()=>{ holdRender=false; if(pendingRender) render(); });
 
-// ---------- Language ----------
+async function save(r,changes){
+  const before={status:r.status,cost:r.cost};
+  Object.assign(r,changes); render(); renderBudgets(); // show it right away
+  const {error}=await db.from('requests').update(changes).eq('id',r.id);
+  if(error){ Object.assign(r,before); render(); toast(t().saveErr); }
+}
+
+// ----- Stations & QR codes -----
+function stationUrl(token){ return location.origin+location.pathname+'?s='+token; }
+function renderStations(){
+  const s=t(), grid=$('qrGrid'); grid.innerHTML='';
+  stations.forEach(st=>{
+    const url=stationUrl(st.token);
+    let svg='';
+    try{ const qr=qrcode(0,'M'); qr.addData(url); qr.make(); svg=qr.createSvgTag(4,2); }catch(e){ svg=''; }
+    const card=document.createElement('div'); card.className='qrcard';
+    card.innerHTML='<div style="font-weight:900;font-size:20px">Tool<span style="color:#C2410C">Request</span></div>'+svg
+      +'<h4>'+escapeHtml(st.name)+'</h4><div class="small">'+s.dept[st.dept]+' - '+s.scanMe+'</div>'
+      +'<button class="btn2 noprint" style="margin-top:8px">'+s.copyLink+'</button>';
+    card.querySelector('button').onclick=async e=>{ try{ await navigator.clipboard.writeText(url); e.target.textContent=s.copied; }catch(err){ prompt('',url); } };
+    grid.appendChild(card);
+  });
+}
+$('btnPrint').onclick=()=>window.print();
+$('btnAddStation').onclick=async()=>{
+  const name=$('nsName').value.trim(); if(!name){ $('nsName').focus(); return; }
+  const {error}=await db.from('stations').insert({name,dept:$('nsDept').value});
+  if(error){ toast(t().saveErr); return; }
+  $('nsName').value=''; loadAll();
+};
+
+// ----- Login / logout -----
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const s=t(), btn=$('btnLogin'); btn.disabled=true; btn.textContent=s.signingIn;
+  const {error}=await db.auth.signInWithPassword({email:$('lgEmail').value.trim(),password:$('lgPass').value});
+  btn.disabled=false; btn.textContent=s.signIn;
+  if(error){ showMsg($('loginMsg'),s.badLogin,'err'); return; }
+  $('lgPass').value=''; $('loginMsg').className='msg';
+  await enterDashboard();
+};
+document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async()=>{
+  if(channel){ db.removeChannel(channel); channel=null; }
+  await db.auth.signOut(); requests=[]; showSupState('login');
+});
+
+// =====================================================================
+// Tabs + language
+// =====================================================================
+function showTab(which){
+  const w=which==='worker';
+  $('workerView').style.display=w?'block':'none'; $('supView').style.display=w?'none':'block';
+  $('tabWorker').classList.toggle('active',w); $('tabSup').classList.toggle('active',!w);
+  store('tr_tab',which);
+}
+$('tabWorker').onclick=()=>showTab('worker');
+$('tabSup').onclick=()=>showTab('sup');
+
 function setLang(l){
   if(!T[l]) l='en';
-  lang=l; document.documentElement.lang=l;
-  try{ localStorage.setItem('tr_lang',l); }catch(e){}
+  lang=l; document.documentElement.lang=l; store('tr_lang',l);
   document.querySelectorAll('#langBtns button').forEach(x=>x.classList.toggle('active',x.dataset.lang===l));
   const s=t();
-  ['wTitle','wSub','lName','lTool','lJob','lDept','lSup','supHelp','lMsc','mscHelp','lLink','lUrg','lNotes','linkHelp','supTitle','supSub','budgetsTitle','allReq','tabWorker','tabSup'].forEach(k=>{ $(k).textContent=s[k]; });
-  $('tagline').textContent=s.tag; $('btnCreate').textContent=s.btn; $('emptyMsg').textContent=s.empty;
+  ['wTitle','wSub','lName','lTool','lJob','lDept','lSup','supHelp','lMsc','mscHelp','lLink','lUrg','lNotes','linkHelp','supTitle','supSub','budgetsTitle','allReq','tabWorker','tabSup',
+   'scanTitle','lStation','myReqTitle','myReqSub','loginTitle','lEmail','lPass','notSup','stationsTitle','stationsSub','lNsName','lNsDept'].forEach(k=>{ $(k).textContent=s[k]; });
+  if(!$('scanText').dataset.bad) $('scanText').textContent=s.scanText;
+  $('tagline').textContent=s.tag; $('btnCreate').textContent=s.btn; $('emptyMsg').textContent=s.empty; $('btnLogin').textContent=s.signIn;
+  $('btnLogout').textContent=s.signOut; document.querySelector('#notSupCard [data-logout]').textContent=s.signOut;
+  $('btnPrint').textContent=s.print; $('btnAddStation').textContent=s.addStation; $('btnSound').textContent=soundOn?s.soundOn:s.soundOff;
   $('kTotalL').textContent=s.kTotal; $('kUrgentL').textContent=s.kUrgent; $('kDelL').textContent=s.kDel;
   $('fLink').placeholder=s.phLink; $('fNotes').placeholder=s.phNotes;
   document.querySelectorAll('.tapSearch').forEach(x=>x.textContent=s.tapSearch);
   [...$('fDept').options].forEach(o=>o.textContent=s.dept[o.value]);
+  [...$('nsDept').options].forEach(o=>o.textContent=s.dept[o.value]);
   [...$('fUrg').options].forEach(o=>o.textContent=s.urg[o.value]);
   $('urgentBox').textContent=s.urg['URGENT - WORK STOPPED'];
-  if($('formMsg').classList.contains('err')) $('formMsg').textContent=s.missing;
-  render();
+  const d=$('stationDept').dataset.dept; if(d) $('stationDept').textContent=s.dept[d];
+  setLive(liveState); renderMine(); render(); renderStations();
 }
 document.querySelectorAll('#langBtns button').forEach(b=>{ b.onclick=()=>setLang(b.dataset.lang); });
 
-// ---------- Worker form ----------
-function selectSup(sup){ selectedSup=sup; document.querySelectorAll('.storeBtn').forEach(x=>x.classList.toggle('sel',x.dataset.sup===sup)); }
-document.querySelectorAll('.storeBtn').forEach(el=>{ el.addEventListener('click',()=>selectSup(el.dataset.sup)); });
-// An MSC number only makes sense with MSC, so typing one selects MSC automatically.
-$('fMsc').addEventListener('input',()=>{ if(/[0-9]/.test($('fMsc').value)) selectSup('MSC'); });
-$('tabWorker').onclick=()=>{ $('workerView').style.display='block'; $('supView').style.display='none'; $('tabWorker').classList.add('active'); $('tabSup').classList.remove('active'); };
-$('tabSup').onclick=()=>{ $('workerView').style.display='none'; $('supView').style.display='block'; $('tabSup').classList.add('active'); $('tabWorker').classList.remove('active'); };
-$('fUrg').onchange=()=>{ $('urgentBox').style.display=isUrgent($('fUrg').value)?'block':'none'; };
-$('btnCreate').onclick=()=>{
-  const name=$('fName').value.trim(), tool=$('fTool').value.trim();
-  const msg=$('formMsg');
-  if(!name||!tool){ msg.textContent=t().missing; msg.className='msg err'; (name?$('fTool'):$('fName')).focus(); return; }
-  msg.className='msg'; msg.textContent='';
-  requests.push({id:Date.now(),name,tool,job:$('fJob').value.trim()||'--',dept:$('fDept').value,sup:selectedSup,msc:$('fMsc').value.replace(/[^0-9]/g,''),link:$('fLink').value.trim(),urg:$('fUrg').value,notes:$('fNotes').value.trim(),status:'Pending',cost:0,date:new Date().toLocaleString()});
-  $('fTool').value=''; $('fMsc').value=''; $('fLink').value=''; $('fNotes').value=''; $('fUrg').value='Normal'; $('urgentBox').style.display='none';
-  render(); $('tabSup').click(); window.scrollTo({top:0,behavior:'smooth'});
-};
+// Keep the supervisor list fresh when the phone wakes up
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ loadMine(); if(channel) loadAll(); } });
 
-let saved='en'; try{ saved=localStorage.getItem('tr_lang')||'en'; }catch(e){}
-setLang(saved);
+// ---------- Start ----------
+setLang(store('tr_lang')||'en');
+const hasQr=new URLSearchParams(location.search).has('s');
+showTab(hasQr?'worker':(store('tr_tab')||'worker'));
+startWorker();
+startSupervisor();
 </script>
 </body>
 </html>
