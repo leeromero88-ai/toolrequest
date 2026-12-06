@@ -59,11 +59,14 @@ Deno.serve(async (req) => {
       message: {
         payload,
         adminContact: CONTACT,
-        options: { ttl: 3600, urgency: urgent ? "high" : "normal", topic: `request-${r.id}` },
+        options: { ttl: 3600, urgency: urgent ? "high" : "normal" },
       },
     });
     const res = await fetch(endpoint, { method: "POST", headers, body });
-    return res.status;
+    if (res.ok) return res.status;
+    // Keep the push service's reason (Apple/Google) so problems are easy to see
+    const why = (await res.text().catch(() => "")).slice(0, 200);
+    return `${res.status} ${why}`.trim();
   }));
 
   const summary = results.map((x) => (x.status === "fulfilled" ? x.value : String(x.reason)));
