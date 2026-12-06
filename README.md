@@ -7,6 +7,8 @@ Request tools without verbal requests. Nothing gets lost.
 
 Live demo: https://toolrequest-eight.vercel.app
 
+**Lighthouse (mobile):** Performance 97 · Accessibility 100 · Best Practices 100 · SEO 100
+
 ## What it solves
 
 Sometimes requests can get lost or delayed, which can slow down work. ToolRequest helps keep everything organized in one place, so nothing is missed and work flows smoothly.
@@ -24,10 +26,12 @@ And it improves morale: workers feel heard because their request is written and 
 - **Real database.** Requests are saved in a cloud database (Supabase / Postgres). Nothing disappears when the page reloads.
 - **Live updates.** The supervisor sees new requests the second they are created, on any phone or computer, without refreshing.
 - **Urgent alerts.** A new request shows a banner and plays a sound. URGENT - WORK STOPPED plays three beeps and goes to the top of the list in red.
+- **Reminders.** While an URGENT - WORK STOPPED request is still Pending, the alarm rings again every 10 minutes until the supervisor acts on it.
 - **QR code per station.** Workers don't need an account or a password. They scan the QR code stuck at their station and ToolRequest opens ready to use.
 - **Supervisor sign in.** Only the supervisor signs in with email and password.
 - **Workers see their status.** "My station's requests" shows Pending / Approved / Delivered and updates by itself.
 - **Printable QR codes.** The supervisor can add stations and print all QR codes from the dashboard.
+- **Departments managed by the supervisor.** Add new departments and change budgets from the dashboard - no code changes needed.
 
 ## How it works
 
@@ -51,6 +55,7 @@ And it improves morale: workers feel heard because their request is written and 
 6. Opens the store link with one tap - MSC, Amazon, Grainger
 7. Taps Approve / Delivered / Pending to update status
 8. Adds stations and prints their QR codes
+9. Adds departments and changes budgets
 
 ## Security - the rules live in the database
 The page is public, so the rules are enforced by the database itself with Row Level Security (RLS), not only by the screen:
@@ -72,13 +77,13 @@ Every screen is translated, and each person sees the app in the language they ch
 ## Tech
 - Front end: one file, `index.html` (HTML, CSS, JavaScript - no framework)
 - Database, sign in and live updates: Supabase (Postgres + Row Level Security + Realtime)
-- Database setup: `supabase/schema.sql`
+- Database setup: `supabase/schema.sql`, then `supabase/02_departments.sql`
 - QR codes: qrcode-generator
 - Hosted on Vercel (free Hobby), code stored on GitHub
 
 ## Run your own copy
 1. Create a free Supabase project.
-2. In SQL Editor, run `supabase/schema.sql`.
+2. In SQL Editor, run `supabase/schema.sql`, then `supabase/02_departments.sql` (once each, in that order).
 3. In Authentication > Users, create the supervisor user, then run:
    `insert into public.supervisors (user_id) select id from auth.users where email = 'you@example.com';`
 4. In Authentication > Sign In / Providers, turn off "Allow new users to sign up".
@@ -86,7 +91,7 @@ Every screen is translated, and each person sees the app in the language they ch
 6. Deploy to Vercel (or any static host).
 
 ## Roadmap
-- Lighthouse audit (performance, accessibility, best practices)
-- Host on AWS (S3 + CloudFront + GitHub Actions)
+- [x] Lighthouse audit - 97 / 100 / 100 / 100 (mobile)
+- [ ] Host on AWS (S3 + CloudFront + GitHub Actions)
 
 Built by Lee Romero - Pilot v2
