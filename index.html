@@ -7,6 +7,12 @@
 <title>ToolRequest - Request tools without verbal requests</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M41 12a11 11 0 0 0-10.4 14.6L14 43.2a4.2 4.2 0 0 0 6 6l16.6-16.6A11 11 0 0 0 51.4 22l-6.6 6.6-6.2-1.2-1.2-6.2L44 14.6A11 11 0 0 0 41 12z' fill='%23F97316'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#111111">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ToolRequest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://hsuepbzepkqsxfvzvuba.supabase.co">
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#f6f6f4;color:#111}
@@ -105,7 +111,8 @@ a.store{display:inline-block;margin-top:8px;color:#1d4ed8;font-weight:700}
 <div class="card">
 <div class="topline"><h2 id="supTitle" style="margin:0">Supervisor Dashboard</h2><span class="live off" id="liveBadge"><i></i><span id="liveText">Connecting…</span></span></div>
 <p class="small" id="supSub">Supervisor sets the cost. Worker never sets cost. Less multitasking, nothing overlooked.</p>
-<div class="actions" style="margin-bottom:12px"><button id="btnSound">🔔 Turn on sound alerts</button><button data-logout id="btnLogout">Sign out</button></div>
+<div class="actions" style="margin-bottom:8px"><button id="btnSound">🔔 Turn on sound alerts</button><button data-logout id="btnLogout">Sign out</button></div>
+<div class="note" id="pushBox" style="margin-bottom:12px;border-left-color:#1d4ed8;background:#EFF6FF"><b id="pushTitle">📱 Phone notifications</b><div class="small" id="pushMsg" style="margin:4px 0 8px">Get a notification for every new request, even with the page closed.</div><button class="btn2" id="btnPush">Turn on notifications on this phone</button></div>
 <div class="kpis"><div class="kpi" style="background:#FEF3C7"><b id="kTotal">0</b><span id="kTotalL">Total</span></div><div class="kpi" style="background:#FEE2E2"><b id="kUrgent">0</b><span id="kUrgentL">Urgent</span></div><div class="kpi" style="background:#DCFCE7"><b id="kDel">0</b><span id="kDelL">Delivered</span></div></div>
 <h3 id="budgetsTitle">Department Budgets</h3><div id="budgets"></div>
 <details id="deptAdmin" style="margin-top:14px"><summary class="btn2" id="deptsTitle" style="display:inline-block">Manage departments</summary>
@@ -143,7 +150,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 // ---------- Translations ----------
 const T={
-  en:{deptsTitle:'⚙️ Manage departments',deptsSub:'Add departments and change budgets. Changes save automatically.',lNdName:'New department name',lNdBudget:'Budget ($)',addDept:'+ Add department',deptExists:'That department already exists.',saved:'Saved',tag:'Request tools without verbal requests. Nothing gets lost.',tabWorker:'Worker View',tabSup:'Supervisor View',
+  en:{pushTitle:'📱 Phone notifications',pushHelp:'Get a notification for every new request, even with the page closed.',pushBtn:'Turn on notifications on this phone',pushOn:'✅ Notifications are ON on this phone.',pushTest:'Turn off on this phone',pushIos:'On iPhone: tap Share ⬆️ then "Add to Home Screen". Open ToolRequest from the new icon, sign in, and tap this button again.',pushDenied:'Notifications are blocked. Turn them on in Settings > Notifications > ToolRequest.',pushNo:'This browser cannot receive notifications.',pushErr:'Could not turn on notifications. Try again.',deptsTitle:'⚙️ Manage departments',deptsSub:'Add departments and change budgets. Changes save automatically.',lNdName:'New department name',lNdBudget:'Budget ($)',addDept:'+ Add department',deptExists:'That department already exists.',saved:'Saved',tag:'Request tools without verbal requests. Nothing gets lost.',tabWorker:'Worker View',tabSup:'Supervisor View',
     scanTitle:'Scan your station QR code',scanText:'Point your phone camera at the QR code stuck at your station. ToolRequest opens ready to use.',lStation:'Station',
     wTitle:'Create Tool Request',wSub:'Worker does NOT set cost. Supervisor sets cost.',
     lName:'Your name',lTool:'Tool needed',lJob:'For what job?',lDept:'Department',
@@ -164,7 +171,7 @@ const T={
     status:{Pending:'Pending',Approved:'Approved',Delivered:'Delivered'},act:{approve:'Approve',delivered:'Delivered',pending:'Pending'},
     stationsTitle:'Stations and QR codes',stationsSub:'Print and stick each QR code at its station. Workers scan it to make requests. Keep these codes inside the shop.',
     print:'🖨️ Print QR codes',lNsName:'New station name',lNsDept:'Department',addStation:'+ Add station',copyLink:'Copy link',copied:'Copied!',scanMe:'Scan to request tools'},
-  es:{deptsTitle:'⚙️ Administrar departamentos',deptsSub:'Agrega departamentos y cambia presupuestos. Los cambios se guardan solos.',lNdName:'Nombre del nuevo departamento',lNdBudget:'Presupuesto ($)',addDept:'+ Agregar departamento',deptExists:'Ese departamento ya existe.',saved:'Guardado',tag:'Pide herramientas sin pedidos verbales. Nada se pierde.',tabWorker:'Vista Trabajador',tabSup:'Vista Supervisor',
+  es:{pushTitle:'📱 Notificaciones en el teléfono',pushHelp:'Recibe una notificación por cada pedido nuevo, aunque la página esté cerrada.',pushBtn:'Activar notificaciones en este teléfono',pushOn:'✅ Las notificaciones están ACTIVADAS en este teléfono.',pushTest:'Desactivar en este teléfono',pushIos:'En iPhone: toca Compartir ⬆️ y luego "Agregar a inicio". Abre ToolRequest desde el ícono nuevo, entra con tu cuenta y toca este botón otra vez.',pushDenied:'Las notificaciones están bloqueadas. Actívalas en Ajustes > Notificaciones > ToolRequest.',pushNo:'Este navegador no puede recibir notificaciones.',pushErr:'No se pudieron activar las notificaciones. Inténtalo otra vez.',deptsTitle:'⚙️ Administrar departamentos',deptsSub:'Agrega departamentos y cambia presupuestos. Los cambios se guardan solos.',lNdName:'Nombre del nuevo departamento',lNdBudget:'Presupuesto ($)',addDept:'+ Agregar departamento',deptExists:'Ese departamento ya existe.',saved:'Guardado',tag:'Pide herramientas sin pedidos verbales. Nada se pierde.',tabWorker:'Vista Trabajador',tabSup:'Vista Supervisor',
     scanTitle:'Escanea el código QR de tu estación',scanText:'Apunta la cámara de tu teléfono al código QR pegado en tu estación. ToolRequest se abre listo para usar.',lStation:'Estación',
     wTitle:'Crear pedido de herramienta',wSub:'El trabajador NO pone el costo. El supervisor pone el costo.',
     lName:'Tu nombre',lTool:'Herramienta que necesitas',lJob:'¿Para qué trabajo?',lDept:'Departamento',
@@ -185,7 +192,7 @@ const T={
     status:{Pending:'Pendiente',Approved:'Aprobado',Delivered:'Entregado'},act:{approve:'Aprobar',delivered:'Entregado',pending:'Pendiente'},
     stationsTitle:'Estaciones y códigos QR',stationsSub:'Imprime y pega cada código QR en su estación. Los trabajadores lo escanean para pedir. Mantén estos códigos dentro del taller.',
     print:'🖨️ Imprimir códigos QR',lNsName:'Nombre de la nueva estación',lNsDept:'Departamento',addStation:'+ Agregar estación',copyLink:'Copiar link',copied:'¡Copiado!',scanMe:'Escanea para pedir herramientas'},
-  ht:{deptsTitle:'⚙️ Jere depatman yo',deptsSub:'Ajoute depatman epi chanje bidjè. Chanjman yo sove poukont yo.',lNdName:'Non nouvo depatman an',lNdBudget:'Bidjè ($)',addDept:'+ Ajoute depatman',deptExists:'Depatman sa a egziste deja.',saved:'Sove',tag:'Mande zouti san demann vèbal. Anyen pa pèdi.',tabWorker:'Paj Travayè',tabSup:'Paj Sipèvizè',
+  ht:{pushTitle:'📱 Notifikasyon sou telefòn',pushHelp:'Resevwa yon notifikasyon pou chak nouvo demann, menm si paj la fèmen.',pushBtn:'Aktive notifikasyon sou telefòn sa a',pushOn:'✅ Notifikasyon yo AKTIVE sou telefòn sa a.',pushTest:'Dezaktive sou telefòn sa a',pushIos:'Sou iPhone: tape Pataje ⬆️ epi "Ajoute sou ekran dakèy". Louvri ToolRequest nan nouvo ikòn nan, konekte, epi tape bouton sa a ankò.',pushDenied:'Notifikasyon yo bloke. Aktive yo nan Paramèt > Notifikasyon > ToolRequest.',pushNo:'Navigatè sa a pa ka resevwa notifikasyon.',pushErr:'Pa t ka aktive notifikasyon yo. Eseye ankò.',deptsTitle:'⚙️ Jere depatman yo',deptsSub:'Ajoute depatman epi chanje bidjè. Chanjman yo sove poukont yo.',lNdName:'Non nouvo depatman an',lNdBudget:'Bidjè ($)',addDept:'+ Ajoute depatman',deptExists:'Depatman sa a egziste deja.',saved:'Sove',tag:'Mande zouti san demann vèbal. Anyen pa pèdi.',tabWorker:'Paj Travayè',tabSup:'Paj Sipèvizè',
     scanTitle:'Eskane kòd QR estasyon ou',scanText:'Lonje kamera telefòn ou sou kòd QR ki kole nan estasyon ou. ToolRequest ap louvri pare pou itilize.',lStation:'Estasyon',
     wTitle:'Kreye yon demann zouti',wSub:'Travayè a PA mete pri. Sipèvizè a mete pri.',
     lName:'Non ou',lTool:'Zouti ou bezwen',lJob:'Pou ki travay?',lDept:'Depatman',
@@ -206,7 +213,7 @@ const T={
     status:{Pending:'Annatant',Approved:'Apwouve',Delivered:'Livre'},act:{approve:'Apwouve',delivered:'Livre',pending:'Annatant'},
     stationsTitle:'Estasyon ak kòd QR',stationsSub:'Enprime epi kole chak kòd QR nan estasyon pa l. Travayè yo eskane l pou fè demann. Kenbe kòd sa yo andedan atelye a.',
     print:'🖨️ Enprime kòd QR yo',lNsName:'Non nouvo estasyon an',lNsDept:'Depatman',addStation:'+ Ajoute estasyon',copyLink:'Kopye lyen',copied:'Kopye!',scanMe:'Eskane pou mande zouti'},
-  fr:{deptsTitle:'⚙️ Gérer les départements',deptsSub:'Ajoutez des départements et modifiez les budgets. Les changements sont enregistrés automatiquement.',lNdName:'Nom du nouveau département',lNdBudget:'Budget ($)',addDept:'+ Ajouter un département',deptExists:'Ce département existe déjà.',saved:'Enregistré',tag:'Demandez des outils sans demande verbale. Rien ne se perd.',tabWorker:'Vue Ouvrier',tabSup:'Vue Superviseur',
+  fr:{pushTitle:'📱 Notifications sur le téléphone',pushHelp:'Recevez une notification pour chaque nouvelle demande, même page fermée.',pushBtn:'Activer les notifications sur ce téléphone',pushOn:'✅ Les notifications sont ACTIVÉES sur ce téléphone.',pushTest:'Désactiver sur ce téléphone',pushIos:'Sur iPhone : touchez Partager ⬆️ puis « Sur l\'écran d\'accueil ». Ouvrez ToolRequest depuis la nouvelle icône, connectez-vous et touchez ce bouton à nouveau.',pushDenied:'Les notifications sont bloquées. Activez-les dans Réglages > Notifications > ToolRequest.',pushNo:'Ce navigateur ne peut pas recevoir de notifications.',pushErr:"Impossible d'activer les notifications. Réessayez.",deptsTitle:'⚙️ Gérer les départements',deptsSub:'Ajoutez des départements et modifiez les budgets. Les changements sont enregistrés automatiquement.',lNdName:'Nom du nouveau département',lNdBudget:'Budget ($)',addDept:'+ Ajouter un département',deptExists:'Ce département existe déjà.',saved:'Enregistré',tag:'Demandez des outils sans demande verbale. Rien ne se perd.',tabWorker:'Vue Ouvrier',tabSup:'Vue Superviseur',
     scanTitle:'Scannez le code QR de votre poste',scanText:'Pointez la caméra de votre téléphone vers le code QR collé à votre poste. ToolRequest s\'ouvre prêt à l\'emploi.',lStation:'Poste',
     wTitle:"Créer une demande d'outil",wSub:"L'ouvrier NE fixe PAS le coût. Le superviseur fixe le coût.",
     lName:'Votre nom',lTool:'Outil nécessaire',lJob:'Pour quel travail ?',lDept:'Département',
@@ -550,6 +557,55 @@ $('btnAddDept').onclick=async()=>{
   $('ndName').value=''; $('ndBudget').value=''; toast('✅ '+t().saved); loadAll();
 };
 
+// ----- Push notifications (supervisor phones) -----
+// Public VAPID key: safe to publish. The private key lives only in Supabase secrets.
+const VAPID_PUBLIC='BEG-fjiC6oI5fZ17TIMBFJFAUcrDt_DVVCLO9OC7U1sDTvERQl9BouH4f-aT6WAZfTXD9PyWc_yjQ67cPU-v8W0';
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const pushSupported=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+let swReg=null, pushSub=null;
+function b64ToBytes(b){ const pad='='.repeat((4-b.length%4)%4); const raw=atob((b+pad).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(raw,c=>c.charCodeAt(0)); }
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('/sw.js').then(async r=>{ swReg=r; try{ pushSub=await r.pushManager.getSubscription(); }catch(e){} renderPush(); }).catch(()=>{});
+}
+function renderPush(){
+  const s=t(), msg=$('pushMsg'), btn=$('btnPush');
+  $('pushTitle').textContent=s.pushTitle; btn.style.display='';
+  if(!pushSupported()){ msg.textContent=isIOS&&!isStandalone?s.pushIos:s.pushNo; btn.style.display='none'; return; }
+  if(Notification.permission==='denied'){ msg.textContent=s.pushDenied; btn.style.display='none'; return; }
+  if(pushSub && Notification.permission==='granted'){ msg.textContent=s.pushOn; btn.textContent=s.pushTest; return; }
+  msg.textContent=s.pushHelp; btn.textContent=s.pushBtn;
+}
+async function savePushSub(sub){
+  const j=sub.toJSON();
+  return db.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_lang:lang});
+}
+$('btnPush').onclick=async()=>{
+  const s=t();
+  if(!pushSupported()){ renderPush(); return; }
+  const btn=$('btnPush'); btn.disabled=true;
+  try{
+    if(pushSub){ // turn off on this phone
+      const ep=pushSub.endpoint; await pushSub.unsubscribe(); pushSub=null;
+      await db.rpc('remove_push_subscription',{p_endpoint:ep});
+    }else{
+      const perm=await Notification.requestPermission();
+      if(perm!=='granted'){ renderPush(); return; }
+      const reg=swReg||await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(VAPID_PUBLIC)});
+      const {error}=await savePushSub(sub);
+      if(error){ await sub.unsubscribe(); throw error; }
+      pushSub=sub; toast('✅ '+s.pushOn);
+    }
+  }catch(e){ toast(s.pushErr); }
+  finally{ btn.disabled=false; renderPush(); }
+};
+async function removeThisPhone(){
+  if(!pushSub) return;
+  try{ await db.rpc('remove_push_subscription',{p_endpoint:pushSub.endpoint}); await pushSub.unsubscribe(); }catch(e){}
+  pushSub=null;
+}
+
 // ----- Login / logout -----
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
@@ -562,6 +618,7 @@ $('loginForm').onsubmit=async e=>{
 };
 document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async()=>{
   if(channel){ db.removeChannel(channel); channel=null; }
+  await removeThisPhone();
   await db.auth.signOut(); requests=[]; showSupState('login');
 });
 
@@ -596,7 +653,7 @@ function setLang(l){
   [...$('fUrg').options].forEach(o=>o.textContent=s.urg[o.value]);
   $('urgentBox').textContent=s.urg['URGENT - WORK STOPPED'];
   const d=$('stationDept').dataset.dept; if(d) $('stationDept').textContent=deptLabel(d);
-  setLive(liveState); renderMine(); render(); renderStations(); renderDeptAdmin();
+  setLive(liveState); renderMine(); render(); renderStations(); renderDeptAdmin(); if(typeof renderPush==='function'){ renderPush(); if(pushSub) savePushSub(pushSub); }
 }
 document.querySelectorAll('#langBtns button').forEach(b=>{ b.onclick=()=>setLang(b.dataset.lang); });
 
