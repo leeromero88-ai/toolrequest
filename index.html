@@ -32,7 +32,7 @@ a.store{display:inline-block;margin-top:8px;color:#1d4ed8;font-weight:700}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#166534} .live i{width:10px;height:10px;border-radius:50%;background:#16a34a;display:inline-block;animation:pulse 1.6s infinite} .live.off{color:#b91c1c} .live.off i{background:#dc2626;animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}70%{box-shadow:0 0 0 8px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 .station{background:#111;color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.myreq{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:10px 0} .myreq:last-child{border-bottom:0}
+.deptRow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:8px 0} .deptRow input{width:130px} .myreq{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:10px 0} .myreq:last-child{border-bottom:0}
 .qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px} .qrcard{border:1px solid #ddd;border-radius:14px;padding:12px;text-align:center;background:#fff} .qrcard svg{width:180px;height:180px} .qrcard h4{margin:6px 0 2px;font-size:18px}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#b91c1c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;z-index:9;max-width:92vw;text-align:center}
 @media print{ body *{visibility:hidden} #qrSection,#qrSection *{visibility:visible} #qrSection{position:absolute;left:0;top:0;width:100%;border:0} .noprint{display:none!important} .qrcard{break-inside:avoid} }
@@ -61,7 +61,7 @@ a.store{display:inline-block;margin-top:8px;color:#1d4ed8;font-weight:700}
 <p class="small" id="wSub">Worker does NOT set cost. Supervisor sets cost.</p>
 <label for="fName" id="lName">Your name</label><input id="fName" placeholder="Lee Romero" autocomplete="name" maxlength="80">
 <div class="row"><div><label for="fTool" id="lTool">Tool needed</label><input id="fTool" placeholder="Band Saw Blade" maxlength="120"></div><div><label for="fJob" id="lJob">For what job?</label><input id="fJob" placeholder="CVT" maxlength="120"></div></div>
-<label for="fDept" id="lDept">Department</label><select id="fDept"><option value="Welding">Welding</option><option value="Machining">Machining</option><option value="Assembly">Assembly</option><option value="Maintenance">Maintenance</option></select>
+<label for="fDept" id="lDept">Department</label><select id="fDept"></select>
 
 <p class="lbl" id="lSup">Supplier - Tap a color to choose and search</p>
 <div class="storeTop" id="storeTop">
@@ -106,6 +106,12 @@ a.store{display:inline-block;margin-top:8px;color:#1d4ed8;font-weight:700}
 <div class="actions" style="margin-bottom:12px"><button id="btnSound">🔔 Turn on sound alerts</button><button data-logout id="btnLogout">Sign out</button></div>
 <div class="kpis"><div class="kpi" style="background:#FEF3C7"><b id="kTotal">0</b><span id="kTotalL">Total</span></div><div class="kpi" style="background:#FEE2E2"><b id="kUrgent">0</b><span id="kUrgentL">Urgent</span></div><div class="kpi" style="background:#DCFCE7"><b id="kDel">0</b><span id="kDelL">Delivered</span></div></div>
 <h3 id="budgetsTitle">Department Budgets</h3><div id="budgets"></div>
+<details id="deptAdmin" style="margin-top:14px"><summary class="btn2" id="deptsTitle" style="display:inline-block">Manage departments</summary>
+<p class="small" id="deptsSub">Add departments and change budgets. Changes save automatically.</p>
+<div id="deptRows"></div>
+<div class="row"><div><label for="ndName" id="lNdName">New department name</label><input id="ndName" placeholder="Quality" maxlength="40"></div><div><label for="ndBudget" id="lNdBudget">Budget ($)</label><input id="ndBudget" type="number" min="0" step="1" inputmode="decimal" placeholder="2000"></div></div>
+<button class="btn2" id="btnAddDept" style="margin-top:12px">+ Add department</button>
+</details>
 </div>
 <div class="card"><h3 id="allReq" style="margin:0">All Requests</h3><div id="list"></div><p class="small" id="emptyMsg">No requests yet.</p></div>
 
@@ -114,7 +120,7 @@ a.store{display:inline-block;margin-top:8px;color:#1d4ed8;font-weight:700}
 <p class="small noprint" id="stationsSub">Print and stick each QR code at its station. Workers scan it to make requests. Keep these codes inside the shop.</p>
 <div class="qrgrid" id="qrGrid"></div>
 <div class="noprint">
-<div class="row"><div><label for="nsName" id="lNsName">New station name</label><input id="nsName" placeholder="Welding 3" maxlength="60"></div><div><label for="nsDept" id="lNsDept">Department</label><select id="nsDept"><option value="Welding">Welding</option><option value="Machining">Machining</option><option value="Assembly">Assembly</option><option value="Maintenance">Maintenance</option></select></div></div>
+<div class="row"><div><label for="nsName" id="lNsName">New station name</label><input id="nsName" placeholder="Welding 3" maxlength="60"></div><div><label for="nsDept" id="lNsDept">Department</label><select id="nsDept"></select></div></div>
 <button class="btn2" id="btnAddStation" style="margin-top:12px">+ Add station</button>
 </div>
 </div>
@@ -135,7 +141,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 // ---------- Translations ----------
 const T={
-  en:{tag:'Request tools without verbal requests. Nothing gets lost.',tabWorker:'Worker View',tabSup:'Supervisor View',
+  en:{deptsTitle:'⚙️ Manage departments',deptsSub:'Add departments and change budgets. Changes save automatically.',lNdName:'New department name',lNdBudget:'Budget ($)',addDept:'+ Add department',deptExists:'That department already exists.',saved:'Saved',tag:'Request tools without verbal requests. Nothing gets lost.',tabWorker:'Worker View',tabSup:'Supervisor View',
     scanTitle:'Scan your station QR code',scanText:'Point your phone camera at the QR code stuck at your station. ToolRequest opens ready to use.',lStation:'Station',
     wTitle:'Create Tool Request',wSub:'Worker does NOT set cost. Supervisor sets cost.',
     lName:'Your name',lTool:'Tool needed',lJob:'For what job?',lDept:'Department',
@@ -143,7 +149,7 @@ const T={
     lMsc:'MSC number - only numbers (optional, easy for everyone)',mscHelp:'Just copy the MSC number. No need to copy a long link. ToolRequest builds the link automatically.',
     lLink:'Product link (optional)',phLink:'Paste link if you know how - if not, leave blank',lUrg:'Urgency',lNotes:'Notes (optional)',phNotes:'Any detail',
     btn:'Create Request',sending:'Sending…',linkHelp:"Link is optional. If you don't know how to copy a link, leave it blank.",missing:'Please add your name and the tool.',
-    sent:'Request sent! Your supervisor already sees it.',errSend:'Could not send. Check your internet and try again.',tooMany:'Too many requests in a few minutes. Wait a moment.',badStation:'This QR code is not active. Ask your supervisor for a new one.',
+    sent:'Request sent! Your supervisor already sees it.',errSend:'Could not send. Check your internet and try again.',tooMany:'Too many requests in a few minutes. Wait a moment.',badStation:'This QR code is not active. Ask your supervisor for a new one.',badDept:'That department is no longer active. Choose another one.',
     myReqTitle:"My station's requests",myReqSub:'Status updates by itself.',noMyReqs:'No requests yet from this station.',
     loginTitle:'Supervisor sign in',lEmail:'Email',lPass:'Password',signIn:'Sign in',signingIn:'Signing in…',badLogin:'Wrong email or password.',notSup:'This account is not a supervisor.',signOut:'Sign out',
     live:'Live',connecting:'Connecting…',offline:'Reconnecting…',soundOn:'🔔 Sound alerts ON',soundOff:'🔔 Turn on sound alerts',newReq:'New request',
@@ -156,7 +162,7 @@ const T={
     status:{Pending:'Pending',Approved:'Approved',Delivered:'Delivered'},act:{approve:'Approve',delivered:'Delivered',pending:'Pending'},
     stationsTitle:'Stations and QR codes',stationsSub:'Print and stick each QR code at its station. Workers scan it to make requests. Keep these codes inside the shop.',
     print:'🖨️ Print QR codes',lNsName:'New station name',lNsDept:'Department',addStation:'+ Add station',copyLink:'Copy link',copied:'Copied!',scanMe:'Scan to request tools'},
-  es:{tag:'Pide herramientas sin pedidos verbales. Nada se pierde.',tabWorker:'Vista Trabajador',tabSup:'Vista Supervisor',
+  es:{deptsTitle:'⚙️ Administrar departamentos',deptsSub:'Agrega departamentos y cambia presupuestos. Los cambios se guardan solos.',lNdName:'Nombre del nuevo departamento',lNdBudget:'Presupuesto ($)',addDept:'+ Agregar departamento',deptExists:'Ese departamento ya existe.',saved:'Guardado',tag:'Pide herramientas sin pedidos verbales. Nada se pierde.',tabWorker:'Vista Trabajador',tabSup:'Vista Supervisor',
     scanTitle:'Escanea el código QR de tu estación',scanText:'Apunta la cámara de tu teléfono al código QR pegado en tu estación. ToolRequest se abre listo para usar.',lStation:'Estación',
     wTitle:'Crear pedido de herramienta',wSub:'El trabajador NO pone el costo. El supervisor pone el costo.',
     lName:'Tu nombre',lTool:'Herramienta que necesitas',lJob:'¿Para qué trabajo?',lDept:'Departamento',
@@ -164,7 +170,7 @@ const T={
     lMsc:'Número MSC: solo números (opcional, fácil para todos)',mscHelp:'Solo copia el número MSC. No necesitas copiar un link largo. ToolRequest crea el link automáticamente.',
     lLink:'Link del producto (opcional)',phLink:'Pega el link si sabes cómo; si no, déjalo vacío',lUrg:'Urgencia',lNotes:'Notas (opcional)',phNotes:'Cualquier detalle',
     btn:'Crear pedido',sending:'Enviando…',linkHelp:'El link es opcional. Si no sabes copiar un link, déjalo vacío.',missing:'Por favor escribe tu nombre y la herramienta.',
-    sent:'¡Pedido enviado! Tu supervisor ya lo ve.',errSend:'No se pudo enviar. Revisa tu internet e inténtalo otra vez.',tooMany:'Demasiados pedidos en pocos minutos. Espera un momento.',badStation:'Este código QR no está activo. Pide uno nuevo a tu supervisor.',
+    sent:'¡Pedido enviado! Tu supervisor ya lo ve.',errSend:'No se pudo enviar. Revisa tu internet e inténtalo otra vez.',tooMany:'Demasiados pedidos en pocos minutos. Espera un momento.',badStation:'Este código QR no está activo. Pide uno nuevo a tu supervisor.',badDept:'Ese departamento ya no está activo. Elige otro.',
     myReqTitle:'Pedidos de mi estación',myReqSub:'El estado se actualiza solo.',noMyReqs:'Todavía no hay pedidos de esta estación.',
     loginTitle:'Entrada del supervisor',lEmail:'Correo',lPass:'Contraseña',signIn:'Entrar',signingIn:'Entrando…',badLogin:'Correo o contraseña incorrectos.',notSup:'Esta cuenta no es de supervisor.',signOut:'Salir',
     live:'En vivo',connecting:'Conectando…',offline:'Reconectando…',soundOn:'🔔 Sonido de alertas ACTIVADO',soundOff:'🔔 Activar sonido de alertas',newReq:'Nuevo pedido',
@@ -177,7 +183,7 @@ const T={
     status:{Pending:'Pendiente',Approved:'Aprobado',Delivered:'Entregado'},act:{approve:'Aprobar',delivered:'Entregado',pending:'Pendiente'},
     stationsTitle:'Estaciones y códigos QR',stationsSub:'Imprime y pega cada código QR en su estación. Los trabajadores lo escanean para pedir. Mantén estos códigos dentro del taller.',
     print:'🖨️ Imprimir códigos QR',lNsName:'Nombre de la nueva estación',lNsDept:'Departamento',addStation:'+ Agregar estación',copyLink:'Copiar link',copied:'¡Copiado!',scanMe:'Escanea para pedir herramientas'},
-  ht:{tag:'Mande zouti san demann vèbal. Anyen pa pèdi.',tabWorker:'Paj Travayè',tabSup:'Paj Sipèvizè',
+  ht:{deptsTitle:'⚙️ Jere depatman yo',deptsSub:'Ajoute depatman epi chanje bidjè. Chanjman yo sove poukont yo.',lNdName:'Non nouvo depatman an',lNdBudget:'Bidjè ($)',addDept:'+ Ajoute depatman',deptExists:'Depatman sa a egziste deja.',saved:'Sove',tag:'Mande zouti san demann vèbal. Anyen pa pèdi.',tabWorker:'Paj Travayè',tabSup:'Paj Sipèvizè',
     scanTitle:'Eskane kòd QR estasyon ou',scanText:'Lonje kamera telefòn ou sou kòd QR ki kole nan estasyon ou. ToolRequest ap louvri pare pou itilize.',lStation:'Estasyon',
     wTitle:'Kreye yon demann zouti',wSub:'Travayè a PA mete pri. Sipèvizè a mete pri.',
     lName:'Non ou',lTool:'Zouti ou bezwen',lJob:'Pou ki travay?',lDept:'Depatman',
@@ -185,7 +191,7 @@ const T={
     lMsc:'Nimewo MSC: sèlman chif (opsyonèl, fasil pou tout moun)',mscHelp:'Jis kopye nimewo MSC a. Pa bezwen kopye yon lyen long. ToolRequest kreye lyen an otomatikman.',
     lLink:'Lyen pwodwi a (opsyonèl)',phLink:'Kole lyen an si ou konnen kijan; si se pa sa, kite l vid',lUrg:'Ijans',lNotes:'Nòt (opsyonèl)',phNotes:'Nenpòt detay',
     btn:'Kreye demann',sending:'Ap voye…',linkHelp:'Lyen an opsyonèl. Si ou pa konn kopye yon lyen, kite l vid.',missing:'Tanpri mete non ou ak zouti a.',
-    sent:'Demann lan ale! Sipèvizè ou deja wè l.',errSend:'Pa t ka voye l. Tcheke entènèt ou epi eseye ankò.',tooMany:'Twòp demann nan kèk minit. Tann yon ti moman.',badStation:'Kòd QR sa a pa aktif. Mande sipèvizè ou yon lòt.',
+    sent:'Demann lan ale! Sipèvizè ou deja wè l.',errSend:'Pa t ka voye l. Tcheke entènèt ou epi eseye ankò.',tooMany:'Twòp demann nan kèk minit. Tann yon ti moman.',badStation:'Kòd QR sa a pa aktif. Mande sipèvizè ou yon lòt.',badDept:'Depatman sa a pa aktif ankò. Chwazi yon lòt.',
     myReqTitle:'Demann estasyon mwen',myReqSub:'Estati a mete l ajou poukont li.',noMyReqs:'Poko gen demann nan estasyon sa a.',
     loginTitle:'Antre sipèvizè',lEmail:'Imèl',lPass:'Modpas',signIn:'Antre',signingIn:'Ap antre…',badLogin:'Imèl oswa modpas la pa bon.',notSup:'Kont sa a se pa yon sipèvizè.',signOut:'Soti',
     live:'An dirèk',connecting:'Ap konekte…',offline:'Ap rekonekte…',soundOn:'🔔 Son alèt AKTIVE',soundOff:'🔔 Aktive son alèt yo',newReq:'Nouvo demann',
@@ -198,7 +204,7 @@ const T={
     status:{Pending:'Annatant',Approved:'Apwouve',Delivered:'Livre'},act:{approve:'Apwouve',delivered:'Livre',pending:'Annatant'},
     stationsTitle:'Estasyon ak kòd QR',stationsSub:'Enprime epi kole chak kòd QR nan estasyon pa l. Travayè yo eskane l pou fè demann. Kenbe kòd sa yo andedan atelye a.',
     print:'🖨️ Enprime kòd QR yo',lNsName:'Non nouvo estasyon an',lNsDept:'Depatman',addStation:'+ Ajoute estasyon',copyLink:'Kopye lyen',copied:'Kopye!',scanMe:'Eskane pou mande zouti'},
-  fr:{tag:'Demandez des outils sans demande verbale. Rien ne se perd.',tabWorker:'Vue Ouvrier',tabSup:'Vue Superviseur',
+  fr:{deptsTitle:'⚙️ Gérer les départements',deptsSub:'Ajoutez des départements et modifiez les budgets. Les changements sont enregistrés automatiquement.',lNdName:'Nom du nouveau département',lNdBudget:'Budget ($)',addDept:'+ Ajouter un département',deptExists:'Ce département existe déjà.',saved:'Enregistré',tag:'Demandez des outils sans demande verbale. Rien ne se perd.',tabWorker:'Vue Ouvrier',tabSup:'Vue Superviseur',
     scanTitle:'Scannez le code QR de votre poste',scanText:'Pointez la caméra de votre téléphone vers le code QR collé à votre poste. ToolRequest s\'ouvre prêt à l\'emploi.',lStation:'Poste',
     wTitle:"Créer une demande d'outil",wSub:"L'ouvrier NE fixe PAS le coût. Le superviseur fixe le coût.",
     lName:'Votre nom',lTool:'Outil nécessaire',lJob:'Pour quel travail ?',lDept:'Département',
@@ -206,7 +212,7 @@ const T={
     lMsc:'Numéro MSC : chiffres seulement (facultatif, facile pour tous)',mscHelp:'Copiez juste le numéro MSC. Pas besoin de copier un long lien. ToolRequest crée le lien automatiquement.',
     lLink:'Lien du produit (facultatif)',phLink:'Collez le lien si vous savez comment ; sinon, laissez vide',lUrg:'Urgence',lNotes:'Notes (facultatif)',phNotes:'Tout détail',
     btn:'Créer la demande',sending:'Envoi…',linkHelp:'Le lien est facultatif. Si vous ne savez pas copier un lien, laissez vide.',missing:"Veuillez ajouter votre nom et l'outil.",
-    sent:'Demande envoyée ! Votre superviseur la voit déjà.',errSend:"Envoi impossible. Vérifiez votre connexion et réessayez.",tooMany:'Trop de demandes en quelques minutes. Attendez un moment.',badStation:"Ce code QR n'est pas actif. Demandez-en un nouveau à votre superviseur.",
+    sent:'Demande envoyée ! Votre superviseur la voit déjà.',errSend:"Envoi impossible. Vérifiez votre connexion et réessayez.",tooMany:'Trop de demandes en quelques minutes. Attendez un moment.',badStation:"Ce code QR n'est pas actif. Demandez-en un nouveau à votre superviseur.",badDept:"Ce département n'est plus actif. Choisissez-en un autre.",
     myReqTitle:'Demandes de mon poste',myReqSub:'Le statut se met à jour tout seul.',noMyReqs:'Aucune demande de ce poste pour l\'instant.',
     loginTitle:'Connexion superviseur',lEmail:'E-mail',lPass:'Mot de passe',signIn:'Se connecter',signingIn:'Connexion…',badLogin:'E-mail ou mot de passe incorrect.',notSup:"Ce compte n'est pas superviseur.",signOut:'Se déconnecter',
     live:'En direct',connecting:'Connexion…',offline:'Reconnexion…',soundOn:'🔔 Alertes sonores ACTIVÉES',soundOff:'🔔 Activer les alertes sonores',newReq:'Nouvelle demande',
@@ -241,13 +247,21 @@ function safeUrl(u){
 function money(n){ const v=Math.round((+n||0)*100)/100; return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}); }
 function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function when(ts){ try{ return new Date(ts).toLocaleString(lang==='ht'?'fr':lang,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
+// Built-in departments are translated; departments the supervisor adds show as typed.
+function deptLabel(d){ return (t().dept && t().dept[d]) || d; }
+function fillDeptSelect(sel,list){
+  const keep=sel.value;
+  sel.innerHTML='';
+  list.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent=deptLabel(d); sel.appendChild(o); });
+  if(list.includes(keep)) sel.value=keep;
+}
 function showMsg(el,text,kind){ el.textContent=text; el.className='msg '+kind; }
 function toast(text){ const el=$('toast'); el.textContent=text; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',5000); }
 
 // =====================================================================
 // WORKER: enters with the station token from the QR (?s=TOKEN)
 // =====================================================================
-let stationToken=null, selectedSup='MSC', myPoll=null, myRequests=[];
+let stationToken=null, selectedSup='MSC', myPoll=null, myRequests=[], workerDepts=[];
 
 function readToken(){
   const p=new URLSearchParams(location.search).get('s');
@@ -271,8 +285,11 @@ async function startWorker(){
     return;
   }
   const st=data[0];
-  $('stationName').textContent=st.name; $('stationDept').textContent=t().dept[st.dept]; $('stationDept').dataset.dept=st.dept;
-  $('fDept').value=st.dept;
+  $('stationName').textContent=st.name; $('stationDept').textContent=deptLabel(st.dept); $('stationDept').dataset.dept=st.dept;
+  const dl=await db.rpc('station_departments',{p_token:stationToken});
+  workerDepts=(!dl.error && dl.data && dl.data.length)?dl.data.map(x=>x.dept):[st.dept];
+  fillDeptSelect($('fDept'),workerDepts);
+  $('fDept').value=workerDepts.includes(st.dept)?st.dept:workerDepts[0];
   const savedName=store('tr_name'); if(savedName) $('fName').value=savedName;
   $('scanCard').style.display='none'; $('workerReady').style.display='block';
   loadMine(); clearInterval(myPoll); myPoll=setInterval(loadMine,5000);
@@ -308,7 +325,7 @@ $('btnCreate').onclick=async()=>{
   btn.disabled=false; btn.textContent=s.btn;
   if(error){
     const m=String(error.message||'');
-    showMsg(msg,m.includes('too_many')?s.tooMany:m.includes('invalid_station')?s.badStation:s.errSend,'err');
+    showMsg(msg,m.includes('too_many')?s.tooMany:m.includes('invalid_station')?s.badStation:m.includes('invalid_department')?s.badDept:s.errSend,'err');
     return;
   }
   store('tr_name',name);
@@ -320,7 +337,7 @@ $('btnCreate').onclick=async()=>{
 // =====================================================================
 // SUPERVISOR: email + password, sees everything live
 // =====================================================================
-let requests=[], budgets={}, stations=[], channel=null, soundOn=false, audioCtx=null, liveState='connecting';
+let requests=[], budgets={}, deptOrder=[], stations=[], channel=null, soundOn=false, audioCtx=null, liveState='connecting';
 
 async function startSupervisor(){
   const {data:{session}}=await db.auth.getSession();
@@ -342,13 +359,13 @@ async function enterDashboard(){
 async function loadAll(){
   const [r,b,s]=await Promise.all([
     db.from('requests').select('*').order('created_at',{ascending:false}).limit(300),
-    db.from('budgets').select('*'),
+    db.from('budgets').select('*').order('created_at'),
     db.from('stations').select('*').eq('active',true).order('id')
   ]);
   if(!r.error) requests=r.data;
-  if(!b.error){ budgets={}; b.data.forEach(x=>budgets[x.dept]=+x.total); }
+  if(!b.error){ budgets={}; deptOrder=[]; b.data.filter(x=>x.active!==false).forEach(x=>{ budgets[x.dept]=+x.total; deptOrder.push(x.dept); }); }
   if(!s.error) stations=s.data;
-  render(); renderStations();
+  render(); renderStations(); renderDeptAdmin(); fillDeptSelect($('nsDept'),deptOrder);
 }
 function subscribeLive(){
   if(channel) db.removeChannel(channel);
@@ -403,11 +420,11 @@ function renderBudgets(){
   const used={}; for(const d in budgets) used[d]=0;
   requests.forEach(r=>{ if((r.status==='Approved'||r.status==='Delivered') && r.cost && used[r.dept]!==undefined) used[r.dept]+=+r.cost; });
   const s=t(); let h='';
-  ['Welding','Machining','Assembly','Maintenance'].forEach(dept=>{
+  deptOrder.forEach(dept=>{
     if(budgets[dept]===undefined) return;
     const total=budgets[dept], u=used[dept], left=total-u, pct=total?Math.round(u/total*100):0;
     let color='#111'; if(pct>=100) color='#b91c1c'; else if(pct>=80) color='#C2410C';
-    h+='<div class="budget"><b>'+s.dept[dept]+': '+money(total)+' - '+s.used+': '+money(u)+' - '+s.left+': '+money(left)+'</b><div class="small">'+pct+s.pctUsed+'</div><div class="bar"><i style="width:'+Math.min(pct,100)+'%;background:'+color+'"></i></div>'
+    h+='<div class="budget"><b>'+escapeHtml(deptLabel(dept))+': '+money(total)+' - '+s.used+': '+money(u)+' - '+s.left+': '+money(left)+'</b><div class="small">'+pct+s.pctUsed+'</div><div class="bar"><i style="width:'+Math.min(pct,100)+'%;background:'+color+'"></i></div>'
       +(pct>=100?'<div style="color:#b91c1c;font-weight:800">'+s.full+'</div>':pct>=80?'<div style="color:#C2410C;font-weight:800">'+s.warn+'</div>':'')+'</div>';
   });
   $('budgets').innerHTML=h;
@@ -437,7 +454,7 @@ function render(){
     const link=safeUrl(productLink(r)), urgent=isUrgent(r.urg);
     const div=document.createElement('div'); div.className='req'+(urgent&&r.status==='Pending'?' isUrgent':'')+(fresh.has(r.id)?' fresh':'');
     const st=stationName(r.station_id);
-    div.innerHTML='<div><b>'+escapeHtml(r.tool)+' - '+escapeHtml(r.name)+'</b> <span class="pill">'+s.dept[r.dept]+'</span><span class="pill blue">'+escapeHtml(r.sup)+' '+s.store+'</span>'+(urgent?'<span class="pill red">'+s.urg[r.urg]+'</span>':'')+'</div>'
+    div.innerHTML='<div><b>'+escapeHtml(r.tool)+' - '+escapeHtml(r.name)+'</b> <span class="pill">'+escapeHtml(deptLabel(r.dept))+'</span><span class="pill blue">'+escapeHtml(r.sup)+' '+s.store+'</span>'+(urgent?'<span class="pill red">'+s.urg[r.urg]+'</span>':'')+'</div>'
       +'<div class="small">'+escapeHtml(r.job||'--')+(st?' - '+s.lStation+': '+escapeHtml(st):'')+'</div>'
       +'<div class="small">'+(link?'<a class="store" href="'+escapeHtml(link)+'" target="_blank" rel="noopener">'+s.openLink+'</a>':s.noLink)+(r.sup==='MSC'&&r.msc?' MSC # '+escapeHtml(r.msc):'')+'</div>'
       +(r.notes?'<div class="note"><b>'+s.notes+':</b> '+escapeHtml(r.notes)+'</div>':'')
@@ -476,7 +493,7 @@ function renderStations(){
     try{ const qr=qrcode(0,'M'); qr.addData(url); qr.make(); svg=qr.createSvgTag(4,2); }catch(e){ svg=''; }
     const card=document.createElement('div'); card.className='qrcard';
     card.innerHTML='<div style="font-weight:900;font-size:20px">Tool<span style="color:#C2410C">Request</span></div>'+svg
-      +'<h4>'+escapeHtml(st.name)+'</h4><div class="small">'+s.dept[st.dept]+' - '+s.scanMe+'</div>'
+      +'<h4>'+escapeHtml(st.name)+'</h4><div class="small">'+escapeHtml(deptLabel(st.dept))+' - '+s.scanMe+'</div>'
       +'<button class="btn2 noprint" style="margin-top:8px">'+s.copyLink+'</button>';
     card.querySelector('button').onclick=async e=>{ try{ await navigator.clipboard.writeText(url); e.target.textContent=s.copied; }catch(err){ prompt('',url); } };
     grid.appendChild(card);
@@ -488,6 +505,32 @@ $('btnAddStation').onclick=async()=>{
   const {error}=await db.from('stations').insert({name,dept:$('nsDept').value});
   if(error){ toast(t().saveErr); return; }
   $('nsName').value=''; loadAll();
+};
+
+// ----- Departments (supervisor) -----
+function renderDeptAdmin(){
+  const box=$('deptRows'); box.innerHTML='';
+  deptOrder.forEach(d=>{
+    const row=document.createElement('div'); row.className='deptRow';
+    row.innerHTML='<b>'+escapeHtml(deptLabel(d))+'</b><label class="small">$ <input type="number" min="0" step="1" inputmode="decimal" aria-label="'+escapeHtml(t().lNdBudget+' '+deptLabel(d))+'"></label>';
+    const inp=row.querySelector('input'); inp.value=budgets[d];
+    inp.onchange=async()=>{
+      const v=parseFloat(inp.value); if(!(v>=0)){ inp.value=budgets[d]; return; }
+      const nv=Math.round(v*100)/100;
+      const {error}=await db.from('budgets').update({total:nv}).eq('dept',d);
+      if(error){ toast(t().saveErr); inp.value=budgets[d]; return; }
+      budgets[d]=nv; renderBudgets(); toast('✅ '+t().saved);
+    };
+    box.appendChild(row);
+  });
+}
+$('btnAddDept').onclick=async()=>{
+  const name=$('ndName').value.trim().replace(/\s+/g,' '), total=parseFloat($('ndBudget').value)||0;
+  if(!name){ $('ndName').focus(); return; }
+  if(deptOrder.some(d=>d.toLowerCase()===name.toLowerCase())){ toast(t().deptExists); return; }
+  const {error}=await db.from('budgets').insert({dept:name,total:Math.max(0,Math.round(total*100)/100)});
+  if(error){ toast(String(error.code)==='23505'?t().deptExists:t().saveErr); return; }
+  $('ndName').value=''; $('ndBudget').value=''; toast('✅ '+t().saved); loadAll();
 };
 
 // ----- Login / logout -----
@@ -523,20 +566,20 @@ function setLang(l){
   document.querySelectorAll('#langBtns button').forEach(x=>x.classList.toggle('active',x.dataset.lang===l));
   const s=t();
   ['wTitle','wSub','lName','lTool','lJob','lDept','lSup','supHelp','lMsc','mscHelp','lLink','lUrg','lNotes','linkHelp','supTitle','supSub','budgetsTitle','allReq','tabWorker','tabSup',
-   'scanTitle','lStation','myReqTitle','myReqSub','loginTitle','lEmail','lPass','notSup','stationsTitle','stationsSub','lNsName','lNsDept'].forEach(k=>{ $(k).textContent=s[k]; });
+   'scanTitle','lStation','myReqTitle','myReqSub','loginTitle','lEmail','lPass','notSup','stationsTitle','stationsSub','lNsName','lNsDept','deptsTitle','deptsSub','lNdName','lNdBudget'].forEach(k=>{ $(k).textContent=s[k]; });
   if(!$('scanText').dataset.bad) $('scanText').textContent=s.scanText;
   $('tagline').textContent=s.tag; $('btnCreate').textContent=s.btn; $('emptyMsg').textContent=s.empty; $('btnLogin').textContent=s.signIn;
   $('btnLogout').textContent=s.signOut; document.querySelector('#notSupCard [data-logout]').textContent=s.signOut;
-  $('btnPrint').textContent=s.print; $('btnAddStation').textContent=s.addStation; $('btnSound').textContent=soundOn?s.soundOn:s.soundOff;
+  $('btnPrint').textContent=s.print; $('btnAddStation').textContent=s.addStation; $('btnAddDept').textContent=s.addDept; $('btnSound').textContent=soundOn?s.soundOn:s.soundOff;
   $('kTotalL').textContent=s.kTotal; $('kUrgentL').textContent=s.kUrgent; $('kDelL').textContent=s.kDel;
   $('fLink').placeholder=s.phLink; $('fNotes').placeholder=s.phNotes;
   document.querySelectorAll('.tapSearch').forEach(x=>x.textContent=s.tapSearch);
-  [...$('fDept').options].forEach(o=>o.textContent=s.dept[o.value]);
-  [...$('nsDept').options].forEach(o=>o.textContent=s.dept[o.value]);
+  [...$('fDept').options].forEach(o=>o.textContent=deptLabel(o.value));
+  [...$('nsDept').options].forEach(o=>o.textContent=deptLabel(o.value));
   [...$('fUrg').options].forEach(o=>o.textContent=s.urg[o.value]);
   $('urgentBox').textContent=s.urg['URGENT - WORK STOPPED'];
-  const d=$('stationDept').dataset.dept; if(d) $('stationDept').textContent=s.dept[d];
-  setLive(liveState); renderMine(); render(); renderStations();
+  const d=$('stationDept').dataset.dept; if(d) $('stationDept').textContent=deptLabel(d);
+  setLive(liveState); renderMine(); render(); renderStations(); renderDeptAdmin();
 }
 document.querySelectorAll('#langBtns button').forEach(b=>{ b.onclick=()=>setLang(b.dataset.lang); });
 
