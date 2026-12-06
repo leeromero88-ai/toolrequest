@@ -152,7 +152,7 @@ const T={
     sent:'Request sent! Your supervisor already sees it.',errSend:'Could not send. Check your internet and try again.',tooMany:'Too many requests in a few minutes. Wait a moment.',badStation:'This QR code is not active. Ask your supervisor for a new one.',badDept:'That department is no longer active. Choose another one.',
     myReqTitle:"My station's requests",myReqSub:'Status updates by itself.',noMyReqs:'No requests yet from this station.',
     loginTitle:'Supervisor sign in',lEmail:'Email',lPass:'Password',signIn:'Sign in',signingIn:'Signing in…',badLogin:'Wrong email or password.',notSup:'This account is not a supervisor.',signOut:'Sign out',
-    live:'Live',connecting:'Connecting…',offline:'Reconnecting…',soundOn:'🔔 Sound alerts ON',soundOff:'🔔 Turn on sound alerts',newReq:'New request',
+    live:'Live',connecting:'Connecting…',offline:'Reconnecting…',soundOn:'🔔 Sound alerts ON',soundOff:'🔔 Turn on sound alerts',newReq:'New request',reminder:'Reminder - still waiting',
     urg:{'Normal':'Normal','Urgent':'Urgent','URGENT - WORK STOPPED':'URGENT - WORK STOPPED'},
     dept:{Welding:'Welding',Machining:'Machining',Assembly:'Assembly',Maintenance:'Maintenance'},
     supTitle:'Supervisor Dashboard',supSub:'Supervisor sets the cost. Worker never sets cost. Less multitasking, nothing overlooked.',
@@ -173,7 +173,7 @@ const T={
     sent:'¡Pedido enviado! Tu supervisor ya lo ve.',errSend:'No se pudo enviar. Revisa tu internet e inténtalo otra vez.',tooMany:'Demasiados pedidos en pocos minutos. Espera un momento.',badStation:'Este código QR no está activo. Pide uno nuevo a tu supervisor.',badDept:'Ese departamento ya no está activo. Elige otro.',
     myReqTitle:'Pedidos de mi estación',myReqSub:'El estado se actualiza solo.',noMyReqs:'Todavía no hay pedidos de esta estación.',
     loginTitle:'Entrada del supervisor',lEmail:'Correo',lPass:'Contraseña',signIn:'Entrar',signingIn:'Entrando…',badLogin:'Correo o contraseña incorrectos.',notSup:'Esta cuenta no es de supervisor.',signOut:'Salir',
-    live:'En vivo',connecting:'Conectando…',offline:'Reconectando…',soundOn:'🔔 Sonido de alertas ACTIVADO',soundOff:'🔔 Activar sonido de alertas',newReq:'Nuevo pedido',
+    live:'En vivo',connecting:'Conectando…',offline:'Reconectando…',soundOn:'🔔 Sonido de alertas ACTIVADO',soundOff:'🔔 Activar sonido de alertas',newReq:'Nuevo pedido',reminder:'Recordatorio - sigue esperando',
     urg:{'Normal':'Normal','Urgent':'Urgente','URGENT - WORK STOPPED':'URGENTE - TRABAJO PARADO'},
     dept:{Welding:'Soldadura',Machining:'Maquinado',Assembly:'Ensamble',Maintenance:'Mantenimiento'},
     supTitle:'Panel del supervisor',supSub:'El supervisor pone el costo. El trabajador nunca pone el costo. Menos multitarea, nada se pasa por alto.',
@@ -194,7 +194,7 @@ const T={
     sent:'Demann lan ale! Sipèvizè ou deja wè l.',errSend:'Pa t ka voye l. Tcheke entènèt ou epi eseye ankò.',tooMany:'Twòp demann nan kèk minit. Tann yon ti moman.',badStation:'Kòd QR sa a pa aktif. Mande sipèvizè ou yon lòt.',badDept:'Depatman sa a pa aktif ankò. Chwazi yon lòt.',
     myReqTitle:'Demann estasyon mwen',myReqSub:'Estati a mete l ajou poukont li.',noMyReqs:'Poko gen demann nan estasyon sa a.',
     loginTitle:'Antre sipèvizè',lEmail:'Imèl',lPass:'Modpas',signIn:'Antre',signingIn:'Ap antre…',badLogin:'Imèl oswa modpas la pa bon.',notSup:'Kont sa a se pa yon sipèvizè.',signOut:'Soti',
-    live:'An dirèk',connecting:'Ap konekte…',offline:'Ap rekonekte…',soundOn:'🔔 Son alèt AKTIVE',soundOff:'🔔 Aktive son alèt yo',newReq:'Nouvo demann',
+    live:'An dirèk',connecting:'Ap konekte…',offline:'Ap rekonekte…',soundOn:'🔔 Son alèt AKTIVE',soundOff:'🔔 Aktive son alèt yo',newReq:'Nouvo demann',reminder:'Rapèl - toujou ap tann',
     urg:{'Normal':'Nòmal','Urgent':'Ijan','URGENT - WORK STOPPED':'IJAN - TRAVAY LA KANPE'},
     dept:{Welding:'Soudi',Machining:'Machinaj',Assembly:'Asanblaj',Maintenance:'Antretyen'},
     supTitle:'Tablo sipèvizè',supSub:'Sipèvizè a mete pri. Travayè a pa janm mete pri. Mwens travay an menm tan, anyen pa bliye.',
@@ -215,7 +215,7 @@ const T={
     sent:'Demande envoyée ! Votre superviseur la voit déjà.',errSend:"Envoi impossible. Vérifiez votre connexion et réessayez.",tooMany:'Trop de demandes en quelques minutes. Attendez un moment.',badStation:"Ce code QR n'est pas actif. Demandez-en un nouveau à votre superviseur.",badDept:"Ce département n'est plus actif. Choisissez-en un autre.",
     myReqTitle:'Demandes de mon poste',myReqSub:'Le statut se met à jour tout seul.',noMyReqs:'Aucune demande de ce poste pour l\'instant.',
     loginTitle:'Connexion superviseur',lEmail:'E-mail',lPass:'Mot de passe',signIn:'Se connecter',signingIn:'Connexion…',badLogin:'E-mail ou mot de passe incorrect.',notSup:"Ce compte n'est pas superviseur.",signOut:'Se déconnecter',
-    live:'En direct',connecting:'Connexion…',offline:'Reconnexion…',soundOn:'🔔 Alertes sonores ACTIVÉES',soundOff:'🔔 Activer les alertes sonores',newReq:'Nouvelle demande',
+    live:'En direct',connecting:'Connexion…',offline:'Reconnexion…',soundOn:'🔔 Alertes sonores ACTIVÉES',soundOff:'🔔 Activer les alertes sonores',newReq:'Nouvelle demande',reminder:'Rappel - toujours en attente',
     urg:{'Normal':'Normal','Urgent':'Urgent','URGENT - WORK STOPPED':'URGENT - TRAVAIL ARRÊTÉ'},
     dept:{Welding:'Soudure',Machining:'Usinage',Assembly:'Assemblage',Maintenance:'Maintenance'},
     supTitle:'Tableau du superviseur',supSub:"Le superviseur fixe le coût. L'ouvrier ne fixe jamais le coût. Moins de multitâche, rien n'est oublié.",
@@ -399,13 +399,28 @@ function beep(freq,start,dur){
   o.start(audioCtx.currentTime+start); o.stop(audioCtx.currentTime+start+dur+0.05);
 }
 function alertNew(r){
-  const urgent=isUrgent(r.urg);
+  const urgent=isUrgent(r.urg); lastAlert.set(r.id,Date.now());
   toast((urgent?'🚨 ':'🔧 ')+t().newReq+': '+r.tool+' - '+r.name+(urgent?' - '+t().urg[r.urg]:''));
   if(soundOn && audioCtx){
     if(urgent){ [0,0.3,0.6].forEach(s=>beep(880,s,0.22)); } else { beep(660,0,0.15); beep(990,0.18,0.15); }
   }
   if(navigator.vibrate) navigator.vibrate(urgent?[300,150,300,150,300]:[150]);
 }
+// ----- Reminder: URGENT - WORK STOPPED still Pending rings again every 10 minutes -----
+const REMIND_MS=10*60*1000, lastAlert=new Map();
+function urgentAlarm(){ if(soundOn && audioCtx){ [0,0.3,0.6].forEach(s=>beep(880,s,0.22)); } if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]); }
+setInterval(()=>{
+  if($('supReady').style.display==='none') return;
+  const now=Date.now();
+  const waiting=requests.filter(r=>isUrgent(r.urg) && r.status==='Pending');
+  const due=waiting.filter(r=>now-(lastAlert.get(r.id)||new Date(r.created_at).getTime())>=REMIND_MS);
+  if(!due.length) return;
+  due.forEach(r=>lastAlert.set(r.id,now));
+  const r=due[0], mins=Math.round((now-new Date(r.created_at).getTime())/60000);
+  toast('⏰ '+t().reminder+': '+r.tool+' - '+r.name+' ('+mins+' min)'+(due.length>1?' +'+(due.length-1):''));
+  urgentAlarm();
+},30000);
+
 $('btnSound').onclick=()=>{
   try{
     if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
