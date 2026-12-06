@@ -9,6 +9,8 @@ Live demo: https://toolrequest-eight.vercel.app
 
 **Lighthouse (mobile):** Performance 97 · Accessibility 100 · Best Practices 100 · SEO 100
 
+![Lighthouse mobile scores: Performance 97, Accessibility 100, Best Practices 100, SEO 100](docs/lighthouse.png)
+
 ## What it solves
 
 Sometimes requests can get lost or delayed, which can slow down work. ToolRequest helps keep everything organized in one place, so nothing is missed and work flows smoothly.
