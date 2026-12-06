@@ -28,6 +28,8 @@ And it improves morale: workers feel heard because their request is written and 
 - **Real database.** Requests are saved in a cloud database (Supabase / Postgres). Nothing disappears when the page reloads.
 - **Live updates.** The supervisor sees new requests the second they are created, on any phone or computer, without refreshing.
 - **Urgent alerts.** A new request shows a banner and plays a sound. URGENT - WORK STOPPED plays three beeps and goes to the top of the list in red.
+- **Phone notifications.** Supervisors get a push notification for every new request, even with the page closed and the phone locked - on iPhone (added to the Home Screen) and Android. Urgent requests arrive marked with 🚨, in each supervisor's language.
+- **Installable.** ToolRequest can be added to the Home Screen and opens like an app, with its own icon.
 - **Reminders.** While an URGENT - WORK STOPPED request is still Pending, the alarm rings again every 10 minutes until the supervisor acts on it.
 - **QR code per station.** Workers don't need an account or a password. They scan the QR code stuck at their station and ToolRequest opens ready to use.
 - **Supervisor sign in.** Only the supervisor signs in with email and password.
@@ -58,6 +60,7 @@ And it improves morale: workers feel heard because their request is written and 
 7. Taps Approve / Delivered / Pending to update status
 8. Adds stations and prints their QR codes
 9. Adds departments and changes budgets
+10. Turns on phone notifications for their own phone (one tap)
 
 ## Security - the rules live in the database
 The page is public, so the rules are enforced by the database itself with Row Level Security (RLS), not only by the screen:
@@ -66,6 +69,7 @@ The page is public, so the rules are enforced by the database itself with Row Le
 - Only signed-in supervisors can read all requests and change status and cost. Nobody can delete requests from the page.
 - Public sign-ups are turned off. Supervisor accounts are created by hand.
 - Anti-abuse limit: max 20 requests per station every 10 minutes.
+- Notifications are sent by the database, not by the page: a trigger calls a Supabase Edge Function protected by a secret stored in Supabase Vault. Phone subscriptions can't be read from the page, and a failed notification never blocks a worker's request.
 
 ## Suppliers
 - MSC - mscdirect.com - Main industrial supplier. Easy MSC# lookup.
@@ -79,18 +83,25 @@ Every screen is translated, and each person sees the app in the language they ch
 ## Tech
 - Front end: one file, `index.html` (HTML, CSS, JavaScript - no framework)
 - Database, sign in and live updates: Supabase (Postgres + Row Level Security + Realtime)
-- Database setup: `supabase/schema.sql`, then `supabase/02_departments.sql`
+- Database setup: `supabase/schema.sql`, then `supabase/02_departments.sql`, then `supabase/03_push.sql`
 - QR codes: qrcode-generator
+- Push notifications: Web Push (VAPID) with a service worker (`sw.js`) and a web app manifest; sent by a Supabase Edge Function (`supabase/functions/notify-supervisors`, Deno + @pushforge/builder) called from a database trigger (pg_net)
 - Hosted on Vercel (free Hobby), code stored on GitHub
 
 ## Run your own copy
 1. Create a free Supabase project.
-2. In SQL Editor, run `supabase/schema.sql`, then `supabase/02_departments.sql` (once each, in that order).
+2. In SQL Editor, run `supabase/schema.sql`, then `supabase/02_departments.sql`, then `supabase/03_push.sql` (once each, in that order).
 3. In Authentication > Users, create the supervisor user, then run:
    `insert into public.supervisors (user_id) select id from auth.users where email = 'you@example.com';`
 4. In Authentication > Sign In / Providers, turn off "Allow new users to sign up".
 5. In `index.html`, change `SUPABASE_URL` and `SUPABASE_KEY` to your project's URL and publishable key. Never use the secret key in the page.
-6. Deploy to Vercel (or any static host).
+6. Push notifications (optional):
+   - Generate a VAPID key pair. Put the public key in `index.html` (`VAPID_PUBLIC`).
+   - In Edge Functions > Secrets add `VAPID_PRIVATE_KEY` (private key as JWK), `VAPID_SUBJECT` (`mailto:you@example.com`) and `WEBHOOK_SECRET` (a long random string).
+   - In SQL Editor run: `select vault.create_secret('SAME_WEBHOOK_SECRET', 'push_webhook_secret');`
+   - Deploy `supabase/functions/notify-supervisors/index.ts` as a function named `notify-supervisors`, and turn off "Verify JWT" (the function checks `WEBHOOK_SECRET` itself).
+   - Change the function URL in `supabase/03_push.sql` to your project's URL.
+7. Deploy to Vercel (or any static host).
 
 ## Roadmap
 - [x] Lighthouse audit - 97 / 100 / 100 / 100 (mobile)
